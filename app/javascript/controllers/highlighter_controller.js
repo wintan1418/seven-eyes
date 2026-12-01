@@ -225,7 +225,12 @@ export default class extends Controller {
   // on top of the phone's own selection menu. With a mouse, float it above the
   // selection (flipping below when it would clip the top), clamped in the viewport.
   positionPopover(pop, rect) {
-    if (this.isTouch()) { pop.classList.add("is-touch-bar"); return }
+    if (this.isTouch()) {
+      pop.classList.add("is-touch-bar")
+      // Tell the word card (word_reveal) to keep clear of the bar.
+      document.dispatchEvent(new CustomEvent("highlighter:bar"))
+      return
+    }
     const pad = 8
     const w = pop.offsetWidth || 220
     const h = pop.offsetHeight || 40

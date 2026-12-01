@@ -109,3 +109,7 @@
 
 /* Never on the projector or while presenting. */
 body:has(.ps-root.is-presenting) .wr-card, body:has(.ps-root.is-output) .wr-card { display: none; }
+
+/* No room above or below on a short phone screen: the card scrolls inside
+   itself rather than running under the selection bar (its arrow is clipped). */
+.wr-card.is-scrolling { overflow-y: auto; overscroll-behavior: contain; }

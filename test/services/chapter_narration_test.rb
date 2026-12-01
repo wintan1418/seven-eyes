@@ -94,4 +94,12 @@ class ChapterNarrationTest < ActiveSupport::TestCase
     assert_equal [ [ "en-GB-Neural2-B", "en-GB" ] ], calls
     assert_equal "kjv-john-4-en-gb-neural2-b.mp3", record.reload.audio.filename.to_s
   end
+
+  test "capitalised words (LORD, GOD) are sent as ordinary words so the voice doesn't spell them" do
+    add_verse(16, "And the LORD said, Thus saith the Lord GOD.")
+    narration = FakeNarration.new(@record)
+    narration.call
+    assert_includes narration.inputs.join(" "), "And the Lord said, Thus saith the Lord God."
+    assert_not_includes narration.inputs.join(" "), "LORD"
+  end
 end

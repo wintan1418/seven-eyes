@@ -43,9 +43,16 @@ export function placeCard({ rect, width, height, viewWidth, viewHeight, bottomIn
   const centre = rect.left + rect.width / 2
   const maxLeft = Math.max(pad, viewWidth - width - pad)
   const left = Math.round(Math.min(maxLeft, Math.max(pad, centre - width / 2)))
-  const roomBelow = viewHeight - bottomInset - rect.bottom - gap
-  const below = roomBelow >= height || rect.top - gap - height < pad
-  const top = Math.round(below ? rect.bottom + gap : rect.top - gap - height)
+  const roomBelow = viewHeight - bottomInset - rect.bottom - gap - pad
+  const roomAbove = rect.top - gap - pad
   const arrow = Math.round(Math.min(width - 18, Math.max(18, centre - left)))
-  return { left, top, below, arrow }
+  if (roomBelow >= height) return { left, top: Math.round(rect.bottom + gap), below: true, arrow, maxHeight: null }
+  if (roomAbove >= height) return { left, top: Math.round(rect.top - gap - height), below: false, arrow, maxHeight: null }
+  // Fits neither way (a short phone screen with the selection bar at the
+  // bottom): take the roomier side and let the card scroll, so it never sits
+  // under the bar (QA board, 27 Nov 2026: Rabbi/highlight bar over the card).
+  const below = roomBelow >= roomAbove
+  const maxHeight = Math.max(96, Math.floor(below ? roomBelow : roomAbove))
+  const top = Math.round(below ? rect.bottom + gap : rect.top - gap - maxHeight)
+  return { left, top, below, arrow, maxHeight }
 }

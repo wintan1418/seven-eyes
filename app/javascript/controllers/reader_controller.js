@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { listenOptions } from "./listen_options_controller"
 import { listenControls, clearSleep, sleepRemaining, verseIndexAt, verseStartTime } from "../lib/listen_controls"
 import { isNetworkSlow } from "../lib/offline/network"
+import { spokenText, spokenBook } from "../lib/spoken_text"
 
 // The Audio Bible. Three ways to read a chapter aloud ("engines"):
 //
@@ -77,8 +78,11 @@ export default class extends Controller {
           this.buildMap(this._info)
           this.emit()
         } else {
-          // The phone's voice reads the words on screen: read the new page.
+          // The phone's voice reads the words on screen: read the new page,
+          // announcing it first ("Second Kings, chapter 10.") as the server
+          // voices do.
           this.buildMap(null)
+          this._announce = true
           this.speakFrom(0)
         }
         return
@@ -462,6 +466,8 @@ export default class extends Controller {
     }
     const from = Math.max(0, this.indexOfVerse(this._startVerse))
     this._startVerse = null
+    // Starting at the top of a chapter: say which chapter, like the server voices.
+    this._announce = from === 0
     this.setState("playing")
     this.armSleep()
     this.speakFrom(from)
@@ -473,8 +479,13 @@ export default class extends Controller {
     if (!map || this.state === "idle") return
     if (i >= map.verses.length) return this.chapterEnded()
     this.setVerse(i, true)
-    const text = this.verseText(map.verses[i])
+    let text = spokenText(this.verseText(map.verses[i]))
     if (!text) return this.verseSpoken(i)
+    if (this._announce && i === 0) {
+      const heading = this.chapterHeading()
+      if (heading) text = `${heading} ${text}`
+    }
+    this._announce = false
 
     if (this.engine === "native") {
       this._nativeSaidAt = Date.now()
@@ -546,6 +557,14 @@ export default class extends Controller {
       this._nativeSaidAt = Date.now()
       window.BiblioRataNative?.stopSpeaking?.()
     }
+  }
+
+  // "Second Kings, chapter 10." for the chapter on this pane, or "".
+  chapterHeading() {
+    const book = this.element.querySelector(".rd-book")?.textContent?.trim()
+    const chapter = this.hasButtonTarget ? this.buttonTarget.dataset.chapter : null
+    if (!book || !chapter) return ""
+    return `${spokenBook(book)}, chapter ${chapter}.`
   }
 
   verseText(el) {

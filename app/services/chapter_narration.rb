@@ -41,6 +41,12 @@ class ChapterNarration
     end
   end
 
+  # The KJV prints LORD, GOD and some inscriptions in capitals; text-to-speech
+  # voices can spell those out ("L-O-R-D"), so they're read as ordinary words.
+  def self.spoken(text)
+    text.to_s.strip.gsub(/\b[A-Z][A-Z']+\b/) { |word| word[0] + word[1..].downcase }
+  end
+
   def heading
     "#{@record.book.name}, chapter #{@record.chapter}. #{@record.translation.name}."
   end
@@ -48,7 +54,7 @@ class ChapterNarration
   def chunk_texts(verses)
     chunks = [ heading.dup ]
     verses.each do |verse|
-      text = verse.text.to_s.strip
+      text = self.class.spoken(verse.text)
       next if text.empty?
       if chunks.last.length + text.length + 1 > MAX_CHUNK
         chunks << text.dup
