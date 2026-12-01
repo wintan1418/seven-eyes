@@ -28,8 +28,12 @@ export default class extends Controller {
     this._onSelection = () => { clearTimeout(this._timer); this._timer = setTimeout(() => this._check(), SETTLE_MS) }
     this._onKey = (e) => { if (e.key === "Escape") this.hide() }
     this._onMove = () => this.hide()
+    // The selection bar can rise after the card is up (it's slower in the
+    // apps): move the card clear of it.
+    this._onBar = () => this._place()
     document.addEventListener("selectionchange", this._onSelection)
     document.addEventListener("keydown", this._onKey)
+    document.addEventListener("highlighter:bar", this._onBar)
     window.addEventListener("resize", this._onMove)
     this.element.addEventListener("scroll", this._onMove, { capture: true, passive: true })
   }
@@ -39,6 +43,7 @@ export default class extends Controller {
     clearTimeout(this._timer)
     document.removeEventListener("selectionchange", this._onSelection)
     document.removeEventListener("keydown", this._onKey)
+    document.removeEventListener("highlighter:bar", this._onBar)
     window.removeEventListener("resize", this._onMove)
     this.element.removeEventListener("scroll", this._onMove, { capture: true })
   }
@@ -55,6 +60,7 @@ export default class extends Controller {
     this.shownKey = null
     this.card?.remove()
     this.card = null
+    this.range = null
   }
 
   _apply(on) {
@@ -108,20 +114,34 @@ export default class extends Controller {
     this.card?.remove()
     const card = this._build(data)
     document.body.appendChild(card)
+    this.card = card
+    this.range = range
+    this._place()
+    requestAnimationFrame(() => card.classList.add("is-in"))
+  }
+
+  // Under (or over) the word, clear of the selection bar at the bottom of a
+  // phone screen; scrolls inside itself when it can't fit either way.
+  _place() {
+    const card = this.card
+    const range = this.range
+    if (!card || !range) return
+    card.style.maxHeight = ""
     const rects = range.getClientRects()
     const rect = rects.length ? rects[0] : range.getBoundingClientRect()
     const bar = document.querySelector(".ps-hl-popover.is-touch-bar")
     const place = placeCard({
-      rect, width: card.offsetWidth, height: card.offsetHeight,
+      rect, width: card.offsetWidth, height: card.scrollHeight,
       viewWidth: window.innerWidth, viewHeight: window.innerHeight,
       bottomInset: bar ? Math.max(0, window.innerHeight - bar.getBoundingClientRect().top) : 0
     })
     card.style.setProperty("--wr-x", `${place.left}px`)
     card.style.setProperty("--wr-y", `${place.top}px`)
     card.style.setProperty("--wr-arrow", `${place.arrow}px`)
-    card.classList.add(place.below ? "is-below" : "is-above")
-    requestAnimationFrame(() => card.classList.add("is-in"))
-    this.card = card
+    if (place.maxHeight) card.style.maxHeight = `${place.maxHeight}px`
+    card.classList.toggle("is-scrolling", Boolean(place.maxHeight))
+    card.classList.toggle("is-below", place.below)
+    card.classList.toggle("is-above", !place.below)
   }
 
   _build(data) {

@@ -51,7 +51,7 @@ assert.equal(created.translit, "bara")
 // Placement: under the word, centred, inside the viewport.
 const view = { width: 300, height: 160, viewWidth: 400, viewHeight: 800 }
 let p = placeCard({ ...view, rect: { left: 180, width: 40, top: 300, bottom: 320 } })
-assert.deepEqual(p, { left: 50, top: 330, below: true, arrow: 150 })
+assert.deepEqual(p, { left: 50, top: 330, below: true, arrow: 150, maxHeight: null })
 // Near the right edge: clamped, the arrow still points at the word.
 p = placeCard({ ...view, rect: { left: 360, width: 30, top: 300, bottom: 320 } })
 assert.equal(p.left, 88)
@@ -63,5 +63,15 @@ assert.equal(p.top, 430)
 // No room either way: stays below rather than off the top.
 p = placeCard({ ...view, viewHeight: 300, rect: { left: 180, width: 40, top: 100, bottom: 120 } })
 assert.equal(p.below, true)
+
+// QA board 27 Nov 2026: a short phone screen with the selection bar (Rabbi,
+// colours, Copy, Share) at the bottom: the card never runs under the bar —
+// it takes the roomier side and scrolls.
+p = placeCard({ width: 300, height: 260, viewWidth: 400, viewHeight: 640, bottomInset: 120,
+                rect: { left: 180, width: 40, top: 240, bottom: 262 } })
+assert.ok(p.maxHeight > 0, "the card gets a height limit")
+const cardBottom = p.below ? p.top + p.maxHeight : p.top + p.maxHeight
+assert.ok(cardBottom <= 640 - 120, `card bottom ${cardBottom} runs under the bar at ${640 - 120}`)
+assert.ok(p.top >= 12, "and stays below the top edge")
 
 console.log("word_reveal: ok")

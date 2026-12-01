@@ -137,7 +137,8 @@ class ListenPlayerTest < ApplicationSystemTestCase
     JS
     start_listening
     assert_selector ".lp-label", text: "Jude 1:1 · KJV"
-    assert_equal [ "Jude verse 1 of the one chapter." ], page.evaluate_script("window.__said")
+    # The chapter is announced first, like the server voices (QA board, 27 Nov 2026).
+    assert_equal [ "Jude, chapter 1. Jude verse 1 of the one chapter." ], page.evaluate_script("window.__said")
     assert_selector ".lp-speed[disabled]" # this voice reads at one speed
 
     sleep 0.1
