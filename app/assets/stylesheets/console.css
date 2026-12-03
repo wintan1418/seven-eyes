@@ -36,7 +36,9 @@
   --cx-gap: 8px;
   --cx-service-size: clamp(250px, 21vw, 340px);
   --cx-library-size: clamp(180px, 32vh, 380px);
-  --cx-stage-h: calc(100vh - var(--cx-bar-h) - var(--cx-library-size) - 6px - var(--cx-gap) * 2);
+  /* The library as drawn: taller while Scripture search results show (below). */
+  --cx-library-h: max(var(--cx-library-size), var(--cx-search-size, 0px));
+  --cx-stage-h: calc(100vh - var(--cx-bar-h) - var(--cx-library-h) - 6px - var(--cx-gap) * 2);
   --cx-mini-w: min(100% - 20px, (var(--cx-stage-h) - 205px) * 16 / 9);
   --cx-bg: #140f0a;
   --cx-panel: #1e1710;
@@ -61,7 +63,7 @@
   display: grid; position: absolute; box-sizing: border-box; z-index: auto !important;
   top: var(--cx-bar-h); left: 0; width: 100vw; height: calc(100vh - var(--cx-bar-h)); padding: var(--cx-gap);
   grid-template-columns: var(--cx-service-size) 6px minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) 6px var(--cx-library-size);
+  grid-template-rows: minmax(0, 1fr) 6px var(--cx-library-h);
   grid-template-areas:
     "service gs preview live"
     "service gs gl gl"
@@ -581,10 +583,27 @@
 .ps-root.is-console .ps-verse-list .rows .empty { font-size: 13px; padding: 14px; }
 .ps-root.is-console .ps-verse-list .rows .empty b { color: var(--cx-text); font-style: normal; }
 
-/* Search results for words that aren't a reference: over the library. */
-.ps-root.is-console.is-preaching .ps-preach-finds:not([hidden]) {
+/* Search results for words that aren't a reference: over the library.
+   (:is(…) out-ranks the docked-queue rule in preach_console.css, which used to
+   push the panel half off the right edge.) */
+.ps-root.is-console.is-preaching:not(.is-output) :is(.ps-preach-finds:not([hidden])) {
   top: var(--cx-verses-y, 50vh); left: var(--cx-verses-x, 50%); width: var(--cx-verses-w, 600px); max-height: var(--cx-verses-h, 40vh);
-  transform: none; z-index: 40; box-sizing: border-box; border-radius: 6px;
+  transform: none; z-index: 40; box-sizing: border-box; border-radius: 6px; padding: 12px 16px; gap: 10px;
+  background: var(--cx-panel-2);
+}
+.ps-root.is-console .ps-preach-finds .mode { flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 5px 10px; }
+/* Scripture search results showing (as-you-type matches, or the results panel):
+   the library grows so more of them fit; the miniatures give up some room and
+   get it back when a reference is typed again (console_controller refits the
+   slide when the library changes size). A size dragged by hand wins if it is
+   bigger. A short laptop screen (768px) keeps most of the room for Preview / Live. */
+.ps-root.is-console.is-preaching[data-cx-tab="scripture"]:has(.ps-verse-list[data-mode="search"]:not([hidden]) .vrow, .ps-preach-finds:not([hidden]) .find) {
+  --cx-search-size: clamp(240px, 40vh, 480px);
+}
+@media (min-height: 860px) {
+  .ps-root.is-console.is-preaching[data-cx-tab="scripture"]:has(.ps-verse-list[data-mode="search"]:not([hidden]) .vrow, .ps-preach-finds:not([hidden]) .find) {
+    --cx-search-size: clamp(240px, 44vh, 480px);
+  }
 }
 .ps-root.is-console[data-cx-tab]:not([data-cx-tab="scripture"]) .ps-preach-finds { display: none !important; }
 
@@ -640,7 +659,7 @@
 
 /* Toasts and the Go box sit over the stage, not the old bottom bar. */
 .ps-root.is-console .ps-queue-toast { left: calc(var(--cx-gap) + 10px); bottom: calc(var(--cx-gap) + 76px); }
-.ps-root.is-console .ps-preach-toast { bottom: calc(var(--cx-library-size) + 24px); left: calc(50% + var(--cx-service-size) / 2); }
+.ps-root.is-console .ps-preach-toast { bottom: calc(var(--cx-library-h) + 24px); left: calc(50% + var(--cx-service-size) / 2); }
 .ps-root.is-console .ps-preach-jump:not([hidden]) { z-index: 45; }
 
 /* ---------- first-run tour ---------- */
@@ -813,7 +832,12 @@ html body:has(.ps-root.is-console) .ps-offline-host { top: auto; bottom: 14px; l
 }
 .ps-root.is-console.is-preaching.is-slide[data-look] .ps-preach-slide { padding: var(--ps-ref-band) var(--safe-x) var(--safe-y) !important; }
 .ps-root.is-console.is-preaching .ps-look-bg { z-index: 19 !important; overflow: hidden; }
-.ps-root.is-console .ps-verse-list .vrow.is-found .pick { grid-template-columns: 9.5em minmax(0, 1fr); }
+/* Search matches: read at a glance (QA, Dec 2026) — bigger reference and words, room between them. */
+.ps-root.is-console .ps-verse-list .vrow.is-found .pick {
+  grid-template-columns: 9.6em minmax(0, 1fr); gap: 12px; padding: 8px 12px; font-size: 15.5px; line-height: 1.45;
+}
+.ps-root.is-console .ps-verse-list .vrow.is-found .ref { font-size: 13px; line-height: 1.75; }
+.ps-root.is-console .ps-verse-list .vrow.is-found .add { font-size: 18px; min-width: 40px; }
 
 /* ---------- a word study on the Live miniature ----------
    root_words.css sizes the projected word slide from the window (vw, with px

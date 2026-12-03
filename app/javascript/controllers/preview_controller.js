@@ -11,7 +11,7 @@ import { songSlides } from "../lib/song_sheet"
 import { richPreviewNodes } from "../lib/slides/rich_slides"
 import { wordFromDetail } from "../lib/root_words"
 import { renderPreviewWord } from "../lib/root_word_slide"
-import { DEFAULTS as SET_DEFAULTS, setLabel } from "../lib/slides/scripture_set"
+import { DEFAULTS as SET_DEFAULTS, setLabel, setBody, setPages } from "../lib/slides/scripture_set"
 import { passagesFor, copyText } from "../lib/slides/item_words"
 import { combineParts, clipboardText } from "../lib/slides/combine"
 
@@ -54,6 +54,8 @@ export default class extends Controller {
       "preview:load": (e) => this.load(e.detail),
       "preview:typing": (e) => this._typed(e.detail?.raw, e.detail?.mode, e.detail),
       "preview:golive": () => this.goLive(),
+      // The console's "+ Service": verses picked together in the list go in as one item.
+      "preview:queue-picks": (e) => { if (this._queuePicks()) e.detail?.reply?.(true) },
       "preach:state": (e) => this._liveState(e.detail),
       "setlist:changed": (e) => { this._queued = new Set(e.detail?.keys || []); this._paintQueueButtons() }
     }
@@ -95,6 +97,7 @@ export default class extends Controller {
       preview.label = preview.label || preview.title || "Picture"
     }
     this._preview = preview
+    this._previewIndex = 0
     this._previewSeq = (this._previewSeq || 0) + 1
     this.previewLabelTarget.textContent = preview.label
     this.previewCardTarget.dataset.state = this._isLive(preview) ? "live" : "ready"
@@ -141,8 +144,10 @@ export default class extends Controller {
   }
 
   // A song / thought: every slide in projection order (EasyWorship's slide
-  // list), its section label small. Clicking a slide puts the song on screen at
-  // that slide; while the song is live, the slide on screen is marked.
+  // list), its section label small. Clicking a slide only picks it in Preview
+  // (the miniature shows it; Go live / L / Enter puts the song up at that
+  // slide); double-click goes live at once — the same rule as a verse in the
+  // chapter list. While the song is live, the slide on screen is marked.
   _paintSlide(preview) {
     const word = wordFromDetail(preview)
     if (word) {
@@ -167,27 +172,22 @@ export default class extends Controller {
     else {
       slides.forEach((s, i) => {
         const btn = el("button", "slide")
-        btn.type = "button"
-        btn.dataset.index = String(i)
-        btn.dataset.action = "preview#slideLive"
-        btn.title = "Put this slide on the screen"
+        slideButton(btn, i)
         btn.append(el("span", "lbl", s.label || `${i + 1}`), el("span", "txt", s.text))
         nodes.push(btn)
       })
     }
     this.previewTextTarget.replaceChildren(...nodes)
+    this._paintPickedSlide()
     this._paintLiveSlide()
   }
 
   // A scripture set, presentation or seminar deck: its slides (a deck's as
-  // thumbnails), each one click from the screen.
+  // thumbnails) — click picks one in Preview, double-click puts it up.
   _paintRich(preview) {
     const nodes = richPreviewNodes(preview.rich, (i, label, content) => {
       const btn = el("button", "slide")
-      btn.type = "button"
-      btn.dataset.index = String(i)
-      btn.dataset.action = "preview#slideLive"
-      btn.title = "Put this slide on the screen"
+      slideButton(btn, i)
       const txt = el("span", "txt")
       txt.append(content)
       btn.append(el("span", "lbl", label), txt)
@@ -196,16 +196,53 @@ export default class extends Controller {
     this.previewTextTarget.classList.toggle("is-slides", nodes.length > 0)
     this.previewTextTarget.classList.toggle("is-deck", preview.rich.type === "deck")
     this.previewTextTarget.replaceChildren(...(nodes.length ? nodes : [ el("span", "muted", "No slides yet") ]))
+    this._paintPickedSlide()
     this._paintLiveSlide()
   }
 
-  // A slide in Preview's list: that song, live, at that slide.
+  // Click a slide in Preview's list: it is the one Go live will put up. The
+  // projector doesn't change (QA, Dec 2026: a click here used to go straight
+  // to the screen, mid-song, before the operator pressed Go live).
+  pickSlide(event) {
+    event?.preventDefault?.()
+    if (!this._preview) return
+    this._previewIndex = Number(event.currentTarget.dataset.index) || 0
+    this._paintPickedSlide()
+  }
+
+  // Double-click a slide: picked and live at once (a verse row's double-click).
   slideLive(event) {
     event?.preventDefault?.()
-    if (!this._preview || !this.element.classList.contains("is-preaching")) return
-    const { parsed, ...detail } = this._preview
-    window.dispatchEvent(new CustomEvent("setlist:present", { detail: { ...detail, index: Number(event.currentTarget.dataset.index) || 0 } }))
-    this.previewCardTarget.dataset.state = "live"
+    if (!this._preview) return
+    this._previewIndex = Number(event.currentTarget.dataset.index) || 0
+    this._paintPickedSlide()
+    this.goLive()
+  }
+
+  // ↑ / ↓ on a slide in Preview's list walk the pick (Preview only — Next /
+  // Prev, → / ←, still walk what is live).
+  slideKey(event) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
+    const slides = Array.from(this.previewTextTarget.querySelectorAll(".slide"))
+    if (!slides.length) return
+    event.preventDefault()
+    event.stopPropagation()
+    const at = Math.max(0, slides.indexOf(event.currentTarget))
+    const next = slides[Math.max(0, Math.min(slides.length - 1, at + (event.key === "ArrowDown" ? 1 : -1)))]
+    this._previewIndex = Number(next.dataset.index) || 0
+    this._paintPickedSlide()
+    next.focus()
+  }
+
+  _paintPickedSlide() {
+    if (!this.hasPreviewTextTarget) return
+    const slides = this.previewTextTarget.querySelectorAll(".slide")
+    if (this._previewIndex >= slides.length) this._previewIndex = 0
+    slides.forEach((b) => {
+      const on = Number(b.dataset.index) === (this._previewIndex || 0)
+      b.classList.toggle("is-picked", on)
+      b.setAttribute("aria-pressed", String(on))
+    })
   }
 
   _paintLiveSlide() {
@@ -221,6 +258,7 @@ export default class extends Controller {
     event?.preventDefault?.()
     if (!this._preview || !this.element.classList.contains("is-preaching")) return
     const { parsed, ...detail } = this._preview
+    if (detail.kind !== "scripture") detail.index = this._previewIndex || 0
     this._goneLiveAt = performance.now()
     window.dispatchEvent(new CustomEvent("projector:ensure")) // opens it on the second screen if needed
     window.dispatchEvent(new CustomEvent("setlist:present", { detail }))
@@ -231,6 +269,8 @@ export default class extends Controller {
     if (event.key === "Enter" || (event.key === "l" && !event.metaKey && !event.ctrlKey)) {
       event.preventDefault()
       event.stopPropagation()
+      const slide = event.target.closest?.(".slide")
+      if (slide) { this._previewIndex = Number(slide.dataset.index) || 0; this._paintPickedSlide() }
       this.goLive()
     }
   }
@@ -239,6 +279,7 @@ export default class extends Controller {
     event?.preventDefault?.()
     const p = this._preview
     if (!p) return
+    if (p.itemKind === "scripture_set" && p.rich?.data) { queueSet(p.rich.data); return }
     window.dispatchEvent(new CustomEvent("setlist:add", { detail: p.kind === "scripture"
       ? { kind: "scripture", reference: p.label || p.reference }
       : { kind: p.itemKind || "thought", title: p.title, body: p.body, arrangement: p.arrangement } }))
@@ -307,7 +348,8 @@ export default class extends Controller {
     if (this.hasQueuePreviewTarget) {
       const p = this._preview
       const key = p && queueKey(p.kind === "scripture" ? { kind: "scripture", label: p.label } : { kind: p.itemKind, title: p.title, body: p.body })
-      this.queuePreviewTarget.hidden = !p || p.kind !== "scripture" || this._queued.has(key)
+      const set = p?.itemKind === "scripture_set" && p.source === "list" // verses apart, picked in the list
+      this.queuePreviewTarget.hidden = !p || (p.kind !== "scripture" && !set) || this._queued.has(key)
     }
     if (this.hasQueueLiveTarget) {
       const l = this._live
@@ -409,6 +451,7 @@ export default class extends Controller {
   // (console_library's book scope); `query` is the box's whole text.
   async _typed(raw, mode = "auto", { book = null, query = null } = {}) {
     const text = (raw || "").trim()
+    this._picksStale = true // the box now says what "+ Service" adds
     clearTimeout(this._searchTimer)
     this._searchMode = mode
     if (book) {
@@ -546,6 +589,7 @@ export default class extends Controller {
   _loadPicks() {
     const nums = Array.from(this._picks || []).sort((a, b) => a - b)
     if (!nums.length || !this._list) return
+    this._picksStale = false
     const { bookName, chapter } = this._list
     this.verseRowsTarget.querySelectorAll(".vrow").forEach((r) => r.classList.toggle("is-picked", nums.length > 1 && this._picks.has(Number(r.dataset.num))))
     const first = nums[0]
@@ -556,12 +600,8 @@ export default class extends Controller {
       if (nums.length > RANGE_MAX) this._hintLong(nums.length)
       return
     }
-    const verses = nums.map((n) => {
-      const row = this._rowFor(n)
-      return { c: chapter, n, text: row?.querySelector(".txt")?.textContent || "" }
-    })
     const label = `${bookName} ${chapter}:${compactNums(nums)}`
-    const data = { ...SET_DEFAULTS, refs: [ { reference: label, label, translation: this._list.code || null, verses } ] }
+    const data = this._setData(nums)
     this.load({ kind: "slide", itemKind: "scripture_set", label, title: setLabel(data) || label, body: "", rich: { type: "set", data }, source: "list" })
   }
 
@@ -569,10 +609,49 @@ export default class extends Controller {
     this.previewLabelTarget.textContent += ` · ${count} verses — ${RANGE_MAX} or fewer go up as one slide; Next walks the rest`
   }
 
+  // "+" on a verse row. A verse that is part of several picked together
+  // (Shift / Ctrl+click — "Daniel 10:18-19" in Preview) queues the whole
+  // selection as ONE item, the way it shows in Preview (QA, Dec 2026: each
+  // verse used to go in on its own).
   queueVerse(event) {
     event.preventDefault()
-    const label = event.currentTarget.closest(".vrow")?.dataset.label
-    if (label) window.dispatchEvent(new CustomEvent("setlist:add", { detail: { kind: "scripture", reference: label } }))
+    this._queueRow(event.currentTarget.closest(".vrow"))
+  }
+
+  _queueRow(row) {
+    const label = row?.dataset.label
+    if (!label) return
+    if (!row.classList.contains("is-found") && this._picksActive() && this._picks.has(Number(row.dataset.num)) && this._queuePicks()) return
+    window.dispatchEvent(new CustomEvent("setlist:add", { detail: { kind: "scripture", reference: label } }))
+  }
+
+  // Several verses picked in this chapter's list since the box was last typed in.
+  _picksActive() {
+    return !!this._list && !this._list.search && this._picks?.size > 1 && !this._picksStale && this._pickChapter === this._listKey()
+  }
+
+  // The picked verses into the queue as one item: side by side a range
+  // ("Daniel 10:18-19", projects as one passage), apart a scripture slide
+  // (the one Preview shows). False when nothing is picked together.
+  _queuePicks() {
+    if (!this._picksActive()) return false
+    const nums = Array.from(this._picks).sort((a, b) => a - b)
+    const { bookName, chapter } = this._list
+    const first = nums[0]
+    const last = nums[nums.length - 1]
+    if (last - first + 1 === nums.length) {
+      window.dispatchEvent(new CustomEvent("setlist:add", { detail: { kind: "scripture", reference: `${bookName} ${chapter}:${first}-${last}` } }))
+    } else {
+      queueSet(this._setData(nums))
+    }
+    return true
+  }
+
+  _setData(nums) {
+    const { bookName, chapter } = this._list
+    const verses = nums.map((n) => ({ c: chapter, n, text: this._rowFor(n)?.querySelector(".txt")?.textContent || "" }))
+    const label = `${bookName} ${chapter}:${compactNums(nums)}`
+    return { ...SET_DEFAULTS, refs: [ { reference: label, label, translation: this._list.code || null, verses } ] }
   }
 
   // Arrow keys walk the verse list; Enter previews, Shift+Enter goes live.
@@ -592,7 +671,7 @@ export default class extends Controller {
     } else if (event.key === "+") {
       event.preventDefault()
       event.stopPropagation()
-      window.dispatchEvent(new CustomEvent("setlist:add", { detail: { kind: "scripture", reference: row.dataset.label } }))
+      this._queueRow(row)
     }
   }
 
@@ -779,6 +858,22 @@ export default class extends Controller {
     const pane = this.element.querySelector(".ps-pane.is-presented") || this.element.querySelector(".ps-pane")
     return pane?.querySelector("select[name='pane[translation_id]']")?.value || null
   }
+}
+
+// Verses apart, picked together: one scripture slide in the queue (what the
+// "Several on one slide" composer adds).
+function queueSet(data) {
+  const label = setLabel(data)
+  const fields = { kind: "scripture_set", title: null, body: setBody(data), data, label, stanzas: setPages(data).length, reference: null, arrangement: null }
+  window.dispatchEvent(new CustomEvent("setlist:add-item", { detail: { fields } }))
+}
+
+// A slide in Preview's list: click picks it, double-click goes live, ↑ / ↓ walk.
+function slideButton(btn, i) {
+  btn.type = "button"
+  btn.dataset.index = String(i)
+  btn.dataset.action = "click->preview#pickSlide dblclick->preview#slideLive keydown->preview#slideKey"
+  btn.title = "Click to preview this slide — Go live (L) puts it on the screen; double-click goes live now"
 }
 
 function el(tag, className, text) {

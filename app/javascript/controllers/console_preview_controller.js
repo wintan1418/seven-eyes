@@ -7,9 +7,10 @@ import { applyPicture } from "../lib/picture_fit"
 // Lives on the Preview region of _console, operator window only.
 //
 // It only draws: the preview controller decides what is in Preview and fills
-// its slide list (.ps-preview-text); this paints the first slide of it (the
-// verses Go live lands on, as many as "verses per slide"), or the slide under
-// the pointer while the operator looks down the list. A scripture set,
+// its slide list (.ps-preview-text); this paints the slide Go live lands on —
+// the picked one (.is-picked; the first until the operator clicks another),
+// or the verses, as many as "verses per slide" — or the slide under the
+// pointer while the operator looks down the list. A scripture set,
 // presentation or seminar deck is drawn by lib/slides' own painter, the one
 // the projector uses.
 const MIN_PX = 7
@@ -25,7 +26,8 @@ export default class extends Controller {
     this._card = this.root.querySelector(".ps-console-preview")
     if (!this._list) return
     this._observer = new MutationObserver(() => this._schedule())
-    this._observer.observe(this._list, { childList: true, subtree: true, characterData: true })
+    // (class: a slide picked in the list is the one drawn.)
+    this._observer.observe(this._list, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [ "class" ] })
     this._onOver = (e) => {
       const slide = e.target.closest?.(".slide")
       if (slide && slide !== this._hover) { this._hover = slide; this._paint() }
@@ -77,7 +79,7 @@ export default class extends Controller {
       const layer = document.createElement("div")
       layer.className = "cx-mini-rich"
       screen.append(layer)
-      const index = this._hover && slides.includes(this._hover) ? Number(this._hover.dataset.index) || 0 : 0
+      const index = Number(this._shown(slides)?.dataset.index) || 0
       const fit = paintRichSlide(layer, this._rich, index)
       if (fit) this._fitBox(layer, fit)
       return
@@ -98,7 +100,7 @@ export default class extends Controller {
       screen.append(frame)
     } else if (slides.length || stanza) {
       screen.dataset.kind = "slide"
-      const pick = this._hover && slides.includes(this._hover) ? this._hover : slides[0]
+      const pick = this._shown(slides)
       this.titleTarget.textContent = label
       this.wordsTarget.textContent = pick ? pick.querySelector(".txt")?.textContent || "" : stanza.textContent
     } else if (verses.length) {
@@ -123,6 +125,12 @@ export default class extends Controller {
       this.wordsTarget.textContent = this._list.textContent.trim()
     }
     this._fit()
+  }
+
+  // The slide under the pointer, else the one picked for Go live, else the first.
+  _shown(slides) {
+    if (this._hover && slides.includes(this._hover)) return this._hover
+    return slides.find((s) => s.classList.contains("is-picked")) || slides[0]
   }
 
   _refFor(label, shown) {

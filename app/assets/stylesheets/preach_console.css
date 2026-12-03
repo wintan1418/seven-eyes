@@ -341,7 +341,8 @@
 .ps-setlist-item .present .lbl { min-width: 2.5em; }
 .ps-root.is-preaching .ps-setlist-form .kinds label { white-space: nowrap; letter-spacing: 0.06em; }
 
-/* Preview of a song: every slide in projection order, its section label small; click = live at that slide */
+/* Preview of a song: every slide in projection order, its section label small; click picks the
+   slide Go live puts up (amber), double-click = live at that slide; the slide on screen is red */
 .ps-preview-text.is-slides { display: flex; flex-direction: column; gap: 3px; }
 .ps-root.is-preaching .ps-preview-text.is-slides { display: flex; height: 156px; }
 .ps-preview-text .slide {
@@ -350,7 +351,9 @@
   color: #f4ead2;
 }
 .ps-preview-text .slide:hover { border-color: var(--ps-preview); background: rgba(240, 165, 0, 0.1); }
+.ps-preview-text .slide.is-picked { border-color: var(--ps-preview); border-left-color: var(--ps-preview); background: rgba(240, 165, 0, 0.16); }
 .ps-preview-text .slide.is-live { border-left-color: var(--ps-live); background: rgba(179, 38, 30, 0.28); }
+.ps-preview-text .slide.is-picked.is-live { border-color: var(--ps-preview); border-left-color: var(--ps-live); }
 .ps-preview-text .slide .lbl {
   flex: none; min-width: 5.4em; font: 700 9px/1.7 Inter, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ps-preview);
 }
@@ -361,7 +364,7 @@
 
 /* Search as you type: matching verses, full reference, the words marked. */
 .ps-verse-list .vrow .pick { user-select: none; }
-.ps-verse-list .vrow.is-found .pick { grid-template-columns: 8.5em minmax(0, 1fr); }
-.ps-verse-list .vrow.is-found .ref { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
+.ps-verse-list .vrow.is-found .pick { grid-template-columns: 9.5em minmax(0, 1fr); padding: 8px 8px; font-size: 15px; line-height: 1.45; }
+.ps-verse-list .vrow.is-found .ref { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; font-size: 12.5px; line-height: 1.75; }
 .ps-verse-list .vrow.is-found:not(.is-strong) .txt { opacity: 0.72; }
 .ps-verse-list .vrow.is-found mark { background: rgba(240, 196, 80, 0.28); color: inherit; border-radius: 2px; padding: 0 1px; }

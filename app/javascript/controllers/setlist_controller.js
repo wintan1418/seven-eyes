@@ -810,7 +810,9 @@ export default class extends Controller {
       handled()
       if (!item) return
       if (!this._preaching()) window.dispatchEvent(new CustomEvent("setlist:present", { detail: this._detail(item) }))
-      else if (this._previewCid === item.cid || event.shiftKey) this._goLive(item)
+      else if (event.shiftKey) this._goLive(item)
+      // Already in Preview: Go live with it as Preview has it (a song at the slide picked there).
+      else if (this._previewCid === item.cid) window.dispatchEvent(new CustomEvent("preview:golive"))
       else this._preview(item)
     } else if (key === "Delete" || key === "Backspace") {
       handled()
