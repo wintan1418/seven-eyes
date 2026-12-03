@@ -41,14 +41,40 @@ class ChapterNarration
     end
   end
 
-  # The KJV prints LORD, GOD and some inscriptions in capitals; text-to-speech
-  # voices can spell those out ("L-O-R-D"), so they're read as ordinary words.
+  # The KJV prints LORD, GOD, JEHOVAH and some inscriptions ("I AM THAT I AM",
+  # "HOLINESS TO THE LORD") in capitals; text-to-speech voices can spell those
+  # out ("L-O-R-D"), so they're read as ordinary words. Same rules as the phone
+  # voice (app/javascript/lib/spoken_text.js): divine names keep a capital, the
+  # first word of a run of capitals keeps one and the rest are lower-cased;
+  # single letters ("I", "A") and roman numerals ("II") are left alone.
+  DIVINE = %w[LORD GOD JEHOVAH JAH].freeze
+  ROMAN = /\AM{0,4}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})\z/
+  WORD = /[\p{L}\p{N}_]+(?:['’][\p{L}\p{N}_]+)*/
+  CAPS = /\A\p{Lu}+(?:['’]\p{Lu}+)*\z/
+
   def self.spoken(text)
-    text.to_s.strip.gsub(/\b[A-Z][A-Z']+\b/) { |word| word[0] + word[1..].downcase }
+    previous_caps = false
+    text.to_s.strip.gsub(WORD) do |word|
+      caps = word.match?(CAPS)
+      in_run = previous_caps
+      previous_caps = caps
+      letters = word.delete("'’")
+      if !caps || letters.length < 2 || (!DIVINE.include?(word.split(/['’]/).first) && letters.match?(ROMAN))
+        word
+      elsif DIVINE.include?(word.split(/['’]/).first) || !in_run
+        word[0] + word[1..].downcase
+      else
+        word.downcase
+      end
+    end
+  end
+
+  def self.spoken_book(name)
+    spoken(name.to_s.sub(/\A([123])\s+/) { "#{%w[_ First Second Third][$1.to_i]} " })
   end
 
   def heading
-    "#{@record.book.name}, chapter #{@record.chapter}. #{@record.translation.name}."
+    "#{self.class.spoken_book(@record.book.name)}, chapter #{@record.chapter}. #{@record.translation.name}."
   end
 
   def chunk_texts(verses)
