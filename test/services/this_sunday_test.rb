@@ -2,6 +2,9 @@ require "test_helper"
 
 class ThisSundayTest < ActiveSupport::TestCase
   setup do
+    # The tests below are set around Sunday 22 Nov 2026, so the studies are made
+    # the day before (made at today's real date they'd look opened after it).
+    travel_to Time.utc(2026, 11, 21, 12)
     { "John" => 43, "Jer" => 24 }.each do |osis, pos|
       Book.create!(osis_code: osis, name: osis == "Jer" ? "Jeremiah" : "John", testament: pos > 39 ? :new : :old, position: pos, chapter_count: 52)
     end
@@ -14,6 +17,7 @@ class ThisSundayTest < ActiveSupport::TestCase
     @service.setlist_items.create!(kind: :song, title: "Holy, Holy, Holy", body: "Holy holy holy", arrangement: "V1 V2")
     @service.setlist_items.create!(kind: :scripture, reference: "Jeremiah 18:1-6")
     @user.studies.create!(name: "No queue, opened just now", pane_count: 1, last_opened_at: Time.current)
+    travel_back
   end
 
   test "the most recently opened study with a queue is this Sunday's service" do
