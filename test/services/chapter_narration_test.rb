@@ -102,4 +102,13 @@ class ChapterNarrationTest < ActiveSupport::TestCase
     assert_includes narration.inputs.join(" "), "And the Lord said, Thus saith the Lord God."
     assert_not_includes narration.inputs.join(" "), "LORD"
   end
+
+  test "capitals read like the phone voice: inscriptions, roman numerals, single letters" do
+    assert_equal "I am that I am", ChapterNarration.spoken("I AM THAT I AM")
+    assert_equal "Holiness to the Lord.", ChapterNarration.spoken("HOLINESS TO THE LORD.")
+    assert_equal "Jehovah is his name; the Lord's house", ChapterNarration.spoken("JEHOVAH is his name; the LORD'S house")
+    assert_equal "Psalm II and III, part IV. A psalm. KJV2", ChapterNarration.spoken("Psalm II and III, part IV. A psalm. KJV2")
+    assert_equal "In the beginning God created", ChapterNarration.spoken("In the beginning God created")
+    assert_equal "Second Kings", ChapterNarration.spoken_book("2 Kings")
+  end
 end
