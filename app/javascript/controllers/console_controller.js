@@ -171,7 +171,17 @@ export default class extends Controller {
         style.setProperty(`--cx-${name}-h`, `${Math.round(r.height)}px`)
       })
       this._fitBar()
+      this._libraryResized()
     })
+  }
+
+  // The library grew or shrank by itself (Scripture search results showing —
+  // console.css): the slide on Live refits, as after dragging the gutter.
+  _libraryResized() {
+    const h = Math.round(this.element.querySelector(".cx [data-cx-region='library']")?.getBoundingClientRect().height || 0)
+    const was = this._libraryH
+    this._libraryH = h
+    if (was && h && was !== h && !this.element.classList.contains("cx-resizing")) window.dispatchEvent(new Event("resize"))
   }
 
   // Names on the last toolbar buttons only while they fit before Exit.

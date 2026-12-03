@@ -79,9 +79,16 @@ class SongBankTest < ApplicationSystemTestCase
     assert_selector "[data-preach-counter] .of", text: /4 of 6/i
     assert_selector ".ps-preview-text .slide.is-live[data-index='3']"
 
-    # A slide in Preview's list jumps straight there (the congregation went back to verse 1).
+    # A slide in Preview's list is only picked there — the screen waits for Go
+    # live (the congregation went back to verse 1). Double-click goes at once.
     find(".ps-preview-text .slide[data-index='0']").click
+    assert_selector ".ps-preview-text .slide.is-picked[data-index='0']"
+    sleep 0.4
+    within_window(projector) { assert_selector "[data-preach-slide] .slide-stanza", text: "This is my story, this is my song" }
+    find(".ps-golive-btn").click
     within_window(projector) { assert_selector "[data-preach-slide] .slide-stanza", text: "Blessed assurance, Jesus is mine!", wait: 3 }
+    find(".ps-preview-text .slide[data-index='1']").double_click
+    within_window(projector) { assert_selector "[data-preach-slide] .slide-stanza", text: "This is my story, this is my song", wait: 3 }
 
     wait_until { @study.setlist_items.song.count == 1 }
     assert_equal 6, @study.setlist_items.song.first.stanzas.size

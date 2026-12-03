@@ -255,6 +255,11 @@ The owner found the parchment UI cluttered, hard to navigate and bad on phones, 
   red LIVE · amber PREVIEW (+ Go live, `L`) · NEXT · chapter verse list (`GET /verse_chapter`
   only when the Bible isn't downloaded). Click previews, double-click / Enter-on-preview goes
   live; Go box Shift+Enter previews. What goes live is auto-added (setting, default on).
+  A song / thought / slide-deck slide clicked in Preview's list is only **picked** (`.is-picked`,
+  the miniature draws it); Go live / L / Enter puts it up at that slide, double-click goes at once
+  (Dec 2026 QA). Next / Prev and the Live list still move what is live. Verses picked together in
+  the chapter list (Shift / Ctrl+click) queue as ONE item from the row's "+", Preview's "+ Queue"
+  or the library's "+ Service": a range → one scripture item, verses apart → one scripture_set.
   Keys: `?` card in preach (`data-preach-keys`). Clicking an item dispatches
   `setlist:present`; the presentation controller chases scriptures or projects **content slides**
   (`is-slide`, `[data-preach-slide]` layer, next/prev walk stanzas). Slides flow to the output

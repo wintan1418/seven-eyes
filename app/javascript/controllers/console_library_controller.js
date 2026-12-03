@@ -242,6 +242,11 @@ export default class extends Controller {
 
   async queue(event) {
     event?.preventDefault?.()
+    // Verses picked together in the list (Shift / Ctrl+click, "Daniel 10:18-19"
+    // in Preview) go in as that one item, not the verse typed in the box.
+    let picked = false
+    window.dispatchEvent(new CustomEvent("preview:queue-picks", { detail: { reply: () => { picked = true } } }))
+    if (picked) return
     const raw = this._raw()
     if (!raw) { this.inputTarget.focus(); return }
     await warmLocal()

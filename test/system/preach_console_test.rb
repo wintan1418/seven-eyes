@@ -428,6 +428,145 @@ class PreachConsoleTest < ApplicationSystemTestCase
     assert_selector ".ps-pane.is-presented .ps-verse.is-preach-current[data-verse-num='17']", wait: 5
   end
 
+  # QA (Trello, Dec 2026): clicking a stanza or a prayer point in Preview put it
+  # straight on the screen. Like a verse, a click only picks it in Preview; Go
+  # live (or L, or a double-click) is what changes Live.
+  test "a song stanza or a thought's point clicked in Preview waits for Go live" do
+    resize_to(1366, 768)
+    start_preaching
+
+    find(".ps-setlist-item", text: "Amazing Grace").find(".present").click
+    assert_selector ".ps-console-preview .ps-preview-text .slide.is-picked[data-index='0']"
+    find(".ps-golive-btn").click
+    assert_selector ".cx-live-list .cx-line.is-live[data-n='0']", wait: 5
+    first = find(".ps-root.is-slide [data-preach-slide] .slide-stanza").text
+
+    # A click on the third stanza: Preview (and its miniature) shows it, Live doesn't move.
+    third = find(".ps-preview-text .slide[data-index='2'] .txt").text
+    find(".ps-preview-text .slide[data-index='2']").click
+    assert_selector ".ps-preview-text .slide.is-picked[data-index='2']"
+    assert_selector ".ps-preview-text .slide.is-picked", count: 1
+    assert_selector ".cx-mini[data-kind='slide'] .cx-mini-words", text: third.lines.first.strip
+    sleep 0.4 # nothing is on its way to the screen
+    assert_selector ".cx-live-list .cx-line.is-live[data-n='0']"
+    assert_equal first, find("[data-preach-slide] .slide-stanza").text
+
+    # Go live: that stanza goes up.
+    find(".ps-golive-btn").click
+    assert_selector ".cx-live-list .cx-line.is-live[data-n='2']", wait: 5
+    assert_selector "[data-preach-slide] .slide-stanza", text: third.lines.first.strip
+    # Next still walks what is live (the service's own "next stanza").
+    press(:right)
+    assert_selector ".cx-live-list .cx-line.is-live[data-n='3']", wait: 5
+
+    # ↑ / ↓ walk the pick in Preview; L puts it up.
+    find(".ps-preview-text .slide[data-index='0']").click
+    find(".ps-preview-text .slide[data-index='0']").send_keys(:down)
+    assert_selector ".ps-preview-text .slide.is-picked[data-index='1']"
+    assert_selector ".cx-live-list .cx-line.is-live[data-n='3']"
+    find(".ps-preview-text .slide[data-index='1']").send_keys("l")
+    assert_selector ".cx-live-list .cx-line.is-live[data-n='1']", wait: 5
+
+    # A thought (prayer points): the same.
+    find(".ps-setlist-item", text: "Welcome").find(".present").click
+    assert_selector ".ps-preview-text .slide", count: 2
+    find(".ps-preview-text .slide[data-index='1']").click
+    sleep 0.4
+    assert_selector ".cx-state-what", text: "Amazing Grace"
+    assert_no_selector "[data-preach-slide] .slide-stanza", text: "Please silence your phones"
+    find(".ps-preach-bar .cx-golive").click
+    assert_selector "[data-preach-slide] .slide-stanza", text: "Please silence your phones", wait: 5
+    assert_selector ".cx-state-what", text: "Welcome"
+
+    # A double-click is the deliberate shortcut: straight to the screen.
+    find(".ps-preview-text .slide[data-index='0']").double_click
+    assert_selector "[data-preach-slide] .slide-stanza", text: "Welcome to the house of the Lord", wait: 5
+  end
+
+  # QA (Trello, Dec 2026): verses picked together ("Daniel 10:18–19" in Preview)
+  # went into the queue one verse per item.
+  test "verses picked together go into the queue as one item and project together" do
+    resize_to(1366, 768)
+    start_preaching
+    assert_selector ".ps-setlist-item", count: 4
+
+    find(".cx-find-input").fill_in(with: "John 3")
+    assert_selector ".ps-verse-list .vrow", count: 8
+    find(".ps-verse-list .vrow[data-num='18'] .pick").click
+    find(".ps-verse-list .vrow[data-num='19'] .pick").click(:shift)
+    assert_selector ".ps-console-preview .what", text: "John 3:18-19"
+
+    # The library's "+ Service": the selection, not the verse typed in the box.
+    find(".cx-btn.is-queue").click
+    assert_selector ".ps-setlist-item", count: 5
+    assert_selector ".ps-setlist-item", text: /John 3:18-19\z/
+    # "+" on a verse of the selection: the same one item (already queued).
+    find(".ps-verse-list .vrow[data-num='19'] .add").click
+    assert_selector ".ps-queue-toast", text: /already in the queue/i, wait: 3
+    assert_selector ".ps-setlist-item", count: 5
+
+    # Verses apart (Ctrl / ⌘+click): one scripture slide in the queue.
+    find(".ps-verse-list .vrow[data-num='15'] .pick").click
+    find(".ps-verse-list .vrow[data-num='17'] .pick").click(RUBY_PLATFORM.include?("darwin") ? :meta : :control)
+    assert_selector ".ps-console-preview .what", text: "John 3:15, 17"
+    find(".ps-verse-list .vrow[data-num='17'] .add").click
+    assert_selector ".ps-setlist-item", count: 6
+    assert_selector ".ps-setlist-item.kind-scripture_set", text: /John 3:15, 17/
+
+    # One verse on its own still queues just that verse.
+    find(".ps-verse-list .vrow[data-num='20'] .pick").click
+    find(".ps-verse-list .vrow[data-num='20'] .add").click
+    assert_selector ".ps-setlist-item", count: 7
+    assert_selector ".ps-setlist-item", text: /John 3:20\z/
+
+    # Picked from the queue, the range projects as one passage.
+    find(".ps-setlist-item", text: /John 3:18-19\z/).find(".present").click
+    assert_selector ".ps-console-preview .what", text: "John 3:18-19"
+    find(".ps-golive-btn").click
+    assert_selector ".ps-pane.is-presented .ps-verse.is-preach-current", count: 2, wait: 5
+    assert_equal %w[18 19], all(".ps-pane.is-presented .ps-verse.is-preach-current").map { |v| v["data-verse-num"] }
+    wait_until { @study.setlist_items.where(reference: "John 3:18-19").count == 1 }
+    assert_equal 0, @study.setlist_items.where(reference: [ "John 3:18", "John 3:19" ]).count
+  end
+
+  # QA (Trello, Dec 2026): search results too small to read at a glance.
+  test "Scripture search results read at a glance: bigger words, more room, a taller list" do
+    [ [ 1366, 768 ], [ 1920, 1080 ] ].each_with_index do |(width, height), i|
+      resize_to(width, height)
+      start_preaching if i.zero?
+      find(".cx-find-input").fill_in(with: "John 3")
+      assert_selector ".ps-verse-list .vrow", count: 8
+      before = settled_rows_height
+      find(".cx-find-input").fill_in(with: "believeth")
+      assert_selector ".ps-verse-list[data-mode='search'] .vrow.is-found", minimum: 3, wait: 5
+      settled_rows_height # the console lays the list over its slot a frame after the library grows
+      sizes = page.evaluate_script(<<~JS)
+        (() => {
+          const row = document.querySelector(".ps-verse-list .vrow.is-found")
+          const px = (el) => parseFloat(getComputedStyle(el).fontSize)
+          return { ref: px(row.querySelector(".ref")), txt: px(row.querySelector(".pick")), pad: parseFloat(getComputedStyle(row.querySelector(".pick")).paddingTop),
+                   rows: document.querySelector(".ps-verse-list .rows").getBoundingClientRect().height }
+        })()
+      JS
+      assert_operator sizes["ref"], :>=, 13, "reference size at #{width}"
+      assert_operator sizes["txt"], :>=, 15, "verse size at #{width}"
+      assert_operator sizes["pad"], :>=, 8, "room between results at #{width}"
+      assert_operator sizes["rows"], :>, before + 30, "the results list should be taller at #{width}"
+      # Still tidy: every region on screen, the Live slide refitted inside its miniature.
+      %w[.cx-preview .cx-live .cx-library .cx-screen .ps-verse-list].each do |sel|
+        r = find(sel).evaluate_script("(r => [r.left, r.top, r.right, r.bottom])(this.getBoundingClientRect())")
+        assert r[0] >= 0 && r[1] >= 0 && r[2] <= width + 0.5 && r[3] <= height + 0.5, "#{sel} is off screen at #{width}: #{r.inspect}"
+      end
+      sleep 0.6 # the slide refits a moment after the library grows (as after a gutter drag)
+      assert_inside_screen(".ps-pane.is-presented .ps-verse.is-preach-current .ps-verse-text")
+      shot "#{width}-search-results"
+      # A reference again: the library goes back to its size.
+      find(".cx-find-input").fill_in(with: "John 3")
+      assert_selector ".ps-verse-list:not([data-mode='search']) .vrow", count: 8
+      assert_in_delta before, settled_rows_height, 2
+    end
+  end
+
   test "a word study and the logo stay inside the Live miniature" do
     resize_to(1366, 768)
     start_preaching
@@ -461,6 +600,27 @@ class PreachConsoleTest < ApplicationSystemTestCase
     box = find(selector, visible: :all).evaluate_script("(r => [r.left, r.top, r.right, r.bottom])(this.getBoundingClientRect())")
     inside = box[0] >= screen[0] - 1 && box[1] >= screen[1] - 1 && box[2] <= screen[2] + 1 && box[3] <= screen[3] + 1
     assert inside, "#{selector} spills out of the Live miniature: #{box.inspect} vs #{screen.inspect}"
+  end
+
+  # The verse list's height once it stops changing (the console measures its
+  # slots a frame or two after a layout change).
+  def settled_rows_height
+    last = nil
+    20.times do
+      h = find(".ps-verse-list .rows").evaluate_script("this.getBoundingClientRect().height")
+      return h if h == last
+      last = h
+      sleep 0.15
+    end
+    last
+  end
+
+  def wait_until(timeout: 10)
+    deadline = Time.current + timeout
+    until yield
+      raise "timed out" if Time.current > deadline
+      sleep 0.1
+    end
   end
 
   # A key to whatever has focus (the page itself when nothing does).
