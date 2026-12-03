@@ -21,6 +21,9 @@
 # The device has the same ranking for downloaded Bibles: lib/scripture_search.js.
 class ScriptureSearch
   LIMIT = 250
+  # One stem matched (0 or 1) and the typed words as a phrase, values bound.
+  HIT_TEMPLATE = "(verses.text_vector @@ CAST(? AS tsquery))::int".freeze
+  PHRASE_TEMPLATE = "(verses.text_vector @@ phraseto_tsquery('english', ?))".freeze
   MARK_OPEN = "⟦".freeze  # ⟦ — never in Scripture text; swapped for <mark>
   MARK_CLOSE = "⟧".freeze # ⟧
   SCOPES = %w[ all ot nt ].freeze
@@ -60,25 +63,29 @@ class ScriptureSearch
     words = lexemes
     return empty_result(words) if words.empty? || @translation.nil?
 
+    # Every value reaches Postgres through sanitize_sql_array or a where(?) bind:
+    # the stems as tsquery text, the typed phrase, the whole-word patterns.
+    any_q = tsquery_text(words) # "'love' | 'neighbour'"
     rel = scoped(Verse.where(translation: @translation).joins(:book))
-    any_q = any_tsquery(words)
-    rel = rel.where("verses.text_vector @@ #{any_q}")
+    rel = rel.where("verses.text_vector @@ CAST(? AS tsquery)", any_q)
 
-    hits_sql = words.map { |w| "(verses.text_vector @@ #{quote_tsquery(w)})::int" }.join(" + ")
-    phrase_sql = words.size > 1 ? "(verses.text_vector @@ phraseto_tsquery('english', #{quote(@query)}))" : "false"
+    hits_sql = words.map { |w| ActiveRecord::Base.sanitize_sql_array([ HIT_TEMPLATE, tsquery_text([ w ]) ]) }.join(" + ")
+    phrase_sql = words.size > 1 ? ActiveRecord::Base.sanitize_sql_array([ PHRASE_TEMPLATE, @query ]) : "false"
     exact = exact_sql(words)
+    headline = ActiveRecord::Base.sanitize_sql_array([ "ts_headline('english', verses.text, CAST(? AS tsquery), ?)", any_q,
+                                                       "HighlightAll=true, StartSel=#{MARK_OPEN}, StopSel=#{MARK_CLOSE}" ])
 
-    counts = rel.pick(Arel.sql(
-      "count(*), count(*) FILTER (WHERE #{hits_sql} = #{words.size}), count(*) FILTER (WHERE #{phrase_sql})"
-    ))
+    counts = rel.pick(Arel.sql(ActiveRecord::Base.sanitize_sql_array([
+      "count(*), count(*) FILTER (WHERE (#{([ HIT_TEMPLATE ] * words.size).join(" + ")}) = ?), count(*) FILTER (WHERE #{words.size > 1 ? PHRASE_TEMPLATE : 'false'})",
+      *words.map { |w| tsquery_text([ w ]) }, words.size, *(words.size > 1 ? [ @query ] : [])
+    ])))
 
     rows = rel.includes(:book)
               .select("verses.*",
                       "#{phrase_sql} AS phrase_hit",
                       "#{hits_sql} AS words_hit",
                       "#{exact} AS exact_hit",
-                      "ts_headline('english', verses.text, #{any_q}, " \
-                      "'HighlightAll=true, StartSel=#{MARK_OPEN}, StopSel=#{MARK_CLOSE}') AS marked_text")
+                      "#{headline} AS marked_text")
               .reorder(Arel.sql("phrase_hit DESC, words_hit DESC, exact_hit DESC, books.position, verses.chapter, verses.verse_number"))
               .limit(@limit)
               .to_a
@@ -127,8 +134,7 @@ class ScriptureSearch
     typed = @query.downcase.delete("'’").scan(/[a-z]+/).uniq.first(12)
     return "false" unless typed.size > words.size
 
-    text = "regexp_replace(lower(verses.text), '[''’]', '', 'g')"
-    "(" + typed.map { |w| "#{text} ~ #{quote("\\m#{w}\\M")}" }.join(" AND ") + ")"
+    "(" + typed.map { |w| ActiveRecord::Base.sanitize_sql_array([ "regexp_replace(lower(verses.text), '[''’]', '', 'g') ~ ?", "\\m#{w}\\M" ]) }.join(" AND ") + ")"
   end
 
   def scoped(rel)
@@ -142,14 +148,7 @@ class ScriptureSearch
     end
   end
 
-  def any_tsquery(words)
-    "(#{words.map { |w| quote_tsquery(w) }.join(' || ')})"
-  end
-
-  # A single lexeme as a tsquery, taken literally (it is already a stem).
-  def quote_tsquery(word)
-    "#{quote("'#{word.gsub("'", "''")}'")}::tsquery"
-  end
-
-  def quote(str) = ActiveRecord::Base.connection.quote(str)
+  # tsquery text matching any of the stems, each taken literally (they are
+  # already stems): ["love", "o'er"] → "'love' | 'o''er'".
+  def tsquery_text(words) = words.map { |w| "'#{w.gsub("'", "''")}'" }.join(" | ")
 end
