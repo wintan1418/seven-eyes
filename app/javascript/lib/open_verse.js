@@ -46,8 +46,25 @@ export function openInPane(frame, reference, { translationId = null } = {}) {
   }
   if (split) pending.set(frame.id, split)
   else pending.delete(frame.id)
+  // Remember the verse on the pane so re-opening the Bible restores the spot,
+  // not just the chapter. Cleared straight after submit so a later plain
+  // reference change (typing, Next/Prev) doesn't carry a stale verse.
+  const focusField = focusInput(form)
+  focusField.value = split ? focusParam(split) : ""
   form.requestSubmit()
+  focusField.value = ""
   return true
+}
+
+function focusInput(form) {
+  let el = form.querySelector("input[name='pane[focus_verse]']")
+  if (!el) {
+    el = document.createElement("input")
+    el.type = "hidden"
+    el.name = "pane[focus_verse]"
+    form.appendChild(el)
+  }
+  return el
 }
 
 export function takeFocus(frameId) {
