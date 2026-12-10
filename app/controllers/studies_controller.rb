@@ -66,7 +66,10 @@ class StudiesController < ApplicationController
     @study.touch_opened! unless precache
     @studies = authenticated? ? current_user.studies.shelf.recent : []
     # ?verse=2-4 (search results, key verses): mark those verses in pane I.
-    @focus_verses = ChapterFocus.clean(params[:verse])
+    # With no verse in the URL, fall back to the verse the reader last left the
+    # first pane on, so re-opening the Bible restores the exact spot, not just
+    # the chapter.
+    @focus_verses = ChapterFocus.clean(params[:verse]).presence || @study.panes.first&.focus_verse
     # A returning reader with a shelf of studies is a happy one — offer the
     # testimonial widget (the gem throttles: max 2 auto-prompts, 180 days apart).
     testimonial_prompt! if authenticated? && @studies.size >= 2 && !precache

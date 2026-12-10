@@ -110,6 +110,27 @@ module ReaderHelper
     ([ book.name, book.osis ] + Array(book.aliases)).map { |k| k.to_s.downcase.delete(" ") }.uniq.join(" ")
   end
 
+  # Verses per chapter for every book, as { "Genesis" => [31, 25, 24, …], … }
+  # (index 0 = chapter 1), so the passage picker can offer a verse grid after a
+  # chapter — client-side and offline, the way it already lists chapters from
+  # Bible::Canon. Drawn from the default translation (KJV versification) and
+  # cached, since it only changes when the Bibles are re-seeded.
+  def passage_verse_counts
+    Rails.cache.fetch("passage_picker/verse_counts/v2") do
+      translation = Translation.default
+      next {} unless translation
+
+      max_verse = Verse.where(translation: translation).group(:book_id, :chapter).maximum(:verse_number)
+      names = Book.where(id: max_verse.keys.map(&:first).uniq).pluck(:id, :name).to_h
+      by_book = {}
+      max_verse.each do |(book_id, chapter), verses|
+        name = names[book_id] or next
+        (by_book[name] ||= {})[chapter] = verses
+      end
+      by_book.transform_values { |chapters| (1..chapters.keys.max).map { |c| chapters[c] || 0 } }
+    end
+  end
+
   # The /p/ slug of the chapter before or after +chapter+ of +book+ (wrapping
   # across books), for the public passage page's prev / next links.
   def neighbor_passage_slug(book, chapter, direction)

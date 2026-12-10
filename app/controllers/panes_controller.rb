@@ -6,11 +6,28 @@ class PanesController < ApplicationController
     study = current_study(params[:study_id])
     @pane = study.panes.find(params[:id])
 
+    # The verse the reader is on, remembered on the pane so re-opening the Bible
+    # restores the exact spot. "Open at verse" (search, cross-refs, the passage
+    # picker's verse grid) sends pane[focus_verse] with the whole-chapter
+    # reference. Moving to a different reference without one (typing, Next/Prev)
+    # clears it; a translation switch or notes save keeps the reference and so
+    # keeps the verse. `focus` is what to mark on this render.
+    attrs = pane_params.to_h.symbolize_keys
+    focus = @pane.focus_verse
+    if attrs.key?(:focus_verse)
+      focus = ChapterFocus.clean(attrs[:focus_verse])
+      attrs[:focus_verse] = focus
+    elsif attrs[:reference].present? && attrs[:reference] != @pane.reference
+      focus = attrs[:focus_verse] = nil
+    else
+      attrs.delete(:focus_verse)
+    end
+
     # The projector / output window mirrors the operator's pane: render the
     # requested reference/translation without touching the saved study.
     if params[:mirror].present?
-      @pane.assign_attributes(pane_params.except(:notes))
-      return render partial: "panes/pane", locals: { pane: @pane }
+      @pane.assign_attributes(attrs.except(:notes, :focus_verse))
+      return render partial: "panes/pane", locals: { pane: @pane, focus: focus }
     end
 
     # Writing notes is a "save" — it requires an account however it arrives
@@ -19,12 +36,12 @@ class PanesController < ApplicationController
 
     sync = nil
     if writes_notes?
-      sync = NotesSync.call(pane: @pane, text: pane_params[:notes],
+      sync = NotesSync.call(pane: @pane, text: attrs[:notes],
                             base_revision: params[:base_revision], edited_at: params[:edited_at])
-      @pane.update(pane_params.except(:notes))
+      @pane.update(attrs.except(:notes))
       response.headers["X-Notes-Revision"] = sync.revision.to_s
     else
-      @pane.update(pane_params)
+      @pane.update(attrs)
     end
 
     if sync && params[:autosave] && params.key?(:base_revision)
@@ -34,14 +51,14 @@ class PanesController < ApplicationController
     elsif params[:autosave]
       head :no_content
     else
-      render partial: "panes/pane", locals: { pane: @pane }
+      render partial: "panes/pane", locals: { pane: @pane, focus: focus }
     end
   end
 
   private
 
   def pane_params
-    params.require(:pane).permit(:reference, :translation_id, :notes)
+    params.require(:pane).permit(:reference, :translation_id, :notes, :focus_verse)
   end
 
   def writes_notes?

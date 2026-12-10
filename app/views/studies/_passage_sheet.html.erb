@@ -1,7 +1,8 @@
 <%# Book → chapter picker (passage_picker controller). Opened by the passage
     chip, ⌘K / "/" and each compare pane's chip (which passes its pane id). %>
 <div class="ui-sheet ui-sheet--dialog ui-passage-sheet" data-controller="sheet passage-picker"
-     data-sheet-id-value="passage" data-action="sheet:opened->passage-picker#reset" data-chrome hidden>
+     data-sheet-id-value="passage" data-action="sheet:opened->passage-picker#reset" data-chrome hidden
+     data-passage-picker-verses-value="<%= passage_verse_counts.to_json %>">
   <div class="ui-sheet-backdrop" data-action="click->sheet#close"></div>
   <section class="ui-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="passage-sheet-title">
     <header class="ui-sheet-head">
@@ -48,6 +49,14 @@
       </button>
       <div class="ui-label ui-chapters-label">Chapter</div>
       <div class="ui-chapter-grid" data-passage-picker-target="chapterGrid"></div>
+    </div>
+
+    <div class="ui-sheet-body ui-chapters ui-verses" data-passage-picker-target="verses" hidden>
+      <button type="button" class="ui-backlink" data-action="passage-picker#backToChapters">
+        <%= icon(:chevron_left) %> <span data-passage-picker-target="verseTitle"></span>
+      </button>
+      <div class="ui-label ui-chapters-label">Verse</div>
+      <div class="ui-chapter-grid ui-verse-grid" data-passage-picker-target="verseGrid"></div>
     </div>
   </section>
 </div>

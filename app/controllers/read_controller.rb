@@ -25,7 +25,7 @@ class ReadController < ApplicationController
 
     focus = ChapterFocus.call(params[:ref].to_s.first(80))
     pane = study.panes.first
-    attrs = { reference: focus.reference }
+    attrs = { reference: focus.reference, focus_verse: focus.verses }
     translation = Translation.available.find_by(code: params[:t].to_s.upcase.presence)
     attrs[:translation] = translation if translation
     pane&.update(attrs)
