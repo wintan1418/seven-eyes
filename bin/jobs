@@ -1,5 +1,15 @@
 #!/usr/bin/env ruby
 
+# Background jobs run in ONE process: the worker, dispatcher and scheduler are
+# threads inside it ("async" mode) instead of four separate processes, which
+# saves a few hundred MB on the shared server. Set SOLID_QUEUE_MODE=fork to go
+# back to separate processes.
+mode = ENV.fetch("SOLID_QUEUE_MODE", "async")
+ARGV.push("--mode", mode) if ARGV.none? { |arg| arg.start_with?("--mode") }
+
+# All of those threads share one database pool, so make it big enough.
+ENV["RAILS_MAX_THREADS"] = [ ENV.fetch("RAILS_MAX_THREADS", 5).to_i, 16 ].max.to_s
+
 require_relative "../config/environment"
 require "solid_queue/cli"
 
