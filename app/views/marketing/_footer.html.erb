@@ -1,0 +1,40 @@
+<%# The footer of the public pages (landing, /projection): the brand line and a
+    verse, three columns of links, and who built it. %>
+<footer class="ld-foot mk-foot" aria-label="About BiblioRata">
+  <div class="mk-foot-grid">
+    <div class="mk-foot-brand">
+      <div class="ld-footer-brand"><span class="ui-brand-mark" aria-hidden="true"><%= icon(:book) %></span> BiblioRata</div>
+      <p>A calm Bible for reading, for study and for the pulpit.</p>
+      <p class="mk-foot-verse">&ldquo;Thy word is a lamp unto my feet, and a light unto my path.&rdquo; <span>Psalm 119:105</span></p>
+    </div>
+    <nav class="mk-foot-col" aria-label="The book">
+      <p class="mk-foot-head">The book</p>
+      <%= link_to "Read", read_path %>
+      <%= link_to "Word for today", "/today" %>
+      <%= link_to "Glossary of the Faith", faith_terms_path if FaithTerm.visible_to(Current.user).exists? %>
+      <%= link_to "Guide", guide_path %>
+      <%= link_to "What's new", whats_new_path %>
+    </nav>
+    <nav class="mk-foot-col" aria-label="For churches">
+      <p class="mk-foot-head">For churches</p>
+      <%= link_to "Projection", projection_path %>
+      <%= link_to "Open the console", read_path(present: 1) %>
+      <%= link_to "Support BiblioRata", "/give" %>
+    </nav>
+    <nav class="mk-foot-col" aria-label="Account and trust">
+      <p class="mk-foot-head">Account</p>
+      <%= link_to "Sign in", new_session_path %>
+      <%= link_to "Create account", new_registration_path %>
+      <a href="/testimonials/new">Leave a testimonial</a>
+      <%= link_to "Support", support_path %>
+      <%= link_to "Terms", terms_path %>
+      <%= link_to "Privacy", privacy_path %>
+      <%= link_to "Credits", credits_path %>
+    </nav>
+  </div>
+  <%# A div, not a paragraph: the credit holds a dialog, which a <p> cannot contain. %>
+  <div class="mk-foot-base">
+    <span>&copy; <%= Date.current.year %> BiblioRata</span>
+    <%= render "marketing/build_credit" %>
+  </div>
+</footer>

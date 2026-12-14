@@ -1,0 +1,115 @@
+/* "Built by Oluwadare Technology Ltd" (marketing/_build_credit,
+   build_credit_controller.js): a line in the footer that opens a small card.
+   The card is candlelit on every theme. */
+
+/* ── The line in the footer ─────────────────────────────────────────── */
+.ocr { display: inline; }
+.ocr-open {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ui-fg);
+  cursor: pointer;
+}
+.ocr-open:hover { color: var(--ui-accent); }
+.ocr-open:focus-visible,
+.ocr-close:focus-visible,
+.ocr-cta:focus-visible { outline: 2px solid #d8b25a; outline-offset: 3px; }
+
+/* ── The card ───────────────────────────────────────────────────────── */
+.ocr-card {
+  /* Centred on the screen (the reset removes a dialog's own margin). */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(430px, 100vw - 32px);
+  height: fit-content;
+  padding: 0;
+  border: 1px solid rgba(216, 178, 90, 0.4);
+  border-radius: 18px;
+  background: #17120c;
+  color: #f1e6cc;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+}
+.ocr-card::backdrop { background: rgba(23, 18, 12, 0.62); backdrop-filter: blur(3px); }
+.ocr-card[open] { animation: ocr-in 0.22s ease-out; }
+
+.ocr-body { position: relative; padding: 30px 30px 26px; text-align: left; }
+.ocr-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(241, 230, 204, 0.1);
+  color: #f1e6cc;
+  cursor: pointer;
+}
+.ocr-close .ui-icon { width: 16px; height: 16px; }
+
+.ocr-kicker {
+  margin: 0 0 6px;
+  font: 700 12px var(--ui-font);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d8b25a;
+}
+.ocr-title {
+  margin: 0;
+  font: 500 30px / 1.12 var(--reader-font);
+  letter-spacing: -0.01em;
+  color: #fbf5e6;
+}
+.ocr-text {
+  margin: 10px 0 0;
+  font: 400 15px / 1.55 var(--ui-font);
+  color: #d2c1a0;
+}
+
+.ocr-facts { margin: 20px 0 0; border-top: 1px solid rgba(216, 178, 90, 0.22); }
+.ocr-facts > div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(216, 178, 90, 0.22);
+}
+.ocr-facts dt {
+  font: 700 12px var(--ui-font);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b3a083;
+}
+.ocr-facts dd { margin: 0; font: 400 15px / 1.45 var(--ui-font); color: #f1e6cc; }
+.ocr-facts a { color: #d8b25a; font-weight: 600; text-decoration: none; }
+.ocr-facts a:hover { text-decoration: underline; }
+
+.ocr-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: #d8b25a;
+  font: 600 15px var(--ui-font);
+  color: #17120c;
+  text-decoration: none;
+}
+.ocr-cta:hover { background: #e6c577; }
+.ocr-cta .ui-icon { width: 16px; height: 16px; }
+
+@keyframes ocr-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ocr-card[open] { animation: none; }
+}
