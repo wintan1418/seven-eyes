@@ -1,4 +1,4 @@
-# Public Terms of Service, Privacy Policy and account-deletion pages. The
+# Public Terms of Service, Privacy Policy, support and account-deletion pages. The
 # deletion page is the "delete account" URL given to Google Play and the App
 # Store, so it must stay public (no sign-in needed to read it).
 class LegalController < ApplicationController
@@ -17,5 +17,9 @@ class LegalController < ApplicationController
   end
 
   def delete_account
+  end
+
+  # The support link given to the App Store and Google Play.
+  def support
   end
 end

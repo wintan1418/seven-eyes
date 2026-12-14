@@ -1,0 +1,57 @@
+<% content_for :title, "Support · BiblioRata" %>
+<div class="ps-root ps-tut-root">
+  <div class="ps-tut">
+    <header class="ps-tut-hero">
+      <div class="eyebrow">&#9769; &nbsp; BiblioRata &nbsp; &#9769;</div>
+      <h1>BiblioRata support</h1>
+      <p class="lede">Help with the BiblioRata app on iPhone, iPad and Android, and the website at bibliorata.com.</p>
+      <div class="ps-tut-hero-cta">
+        <%= mail_to LegalController.contact_email, "Email support", subject: "BiblioRata support", class: "cta" %>
+        <%= link_to "Back to your desk", root_path, class: "cta secondary" %>
+      </div>
+    </header>
+
+    <article class="mx-auto max-w-3xl px-6 pb-16 text-[17px] leading-relaxed">
+      <h2 class="mt-2 mb-2 text-xl font-semibold">Contact us</h2>
+      <p>Email <%= mail_to LegalController.contact_email, nil, subject: "BiblioRata support" %>.
+         Tell us what you were doing, what happened, and which device you use. We answer
+         within two working days.</p>
+
+      <h2 class="mt-8 mb-2 text-xl font-semibold">Common questions</h2>
+
+      <h3 class="mt-5 mb-1 font-semibold">Do I need an account?</h3>
+      <p>No. Reading, comparing translations, search, cross-references and offline Bibles all
+         work without one. A free account keeps your notes, highlights and reading plans, and
+         brings them to every device you sign in on.</p>
+
+      <h3 class="mt-5 mb-1 font-semibold">How do I read with no signal?</h3>
+      <p>Open <strong>More</strong>, choose <strong>Offline Bibles</strong> and download the
+         translations you want. They open without a connection. Notes and highlights made
+         offline are sent when you are back online.</p>
+
+      <h3 class="mt-5 mb-1 font-semibold">I forgot my password</h3>
+      <p>On the sign-in screen choose <strong>Forgot password?</strong> and we will email you
+         a link to set a new one. <%= link_to "Reset it here", new_password_path %>.</p>
+
+      <h3 class="mt-5 mb-1 font-semibold">How do I change the look of the page?</h3>
+      <p>Open <strong>More</strong> and pick a theme: Vellum, Paper, Candlelight for the
+         evening, or Auto to follow your device.</p>
+
+      <h3 class="mt-5 mb-1 font-semibold">How do I delete my account?</h3>
+      <p>In the app, open <strong>More</strong>, then <strong>Account</strong>, then
+         <strong>Delete my account</strong>. The full steps are on the
+         <%= link_to "account deletion page", delete_account_path %>.</p>
+
+      <h3 class="mt-5 mb-1 font-semibold">Which translations are included?</h3>
+      <p>Translations that are public domain or openly licensed, among them the King James
+         Version, Berean Standard Bible, World English Bible, American Standard Version,
+         Young&rsquo;s Literal Translation, Darby and the Geneva Bible of 1599. Their words
+         are never altered.</p>
+
+      <h2 class="mt-8 mb-2 text-xl font-semibold">More</h2>
+      <p><%= link_to "Privacy Policy", privacy_path %> &middot;
+         <%= link_to "Terms of Service", terms_path %> &middot;
+         <%= link_to "Glossary of the Faith", faith_terms_path %></p>
+    </article>
+  </div>
+</div>

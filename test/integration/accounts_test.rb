@@ -100,6 +100,15 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, LegalController.contact_email
   end
 
+  test "the support page is public and says how to reach us" do
+    get support_path
+    assert_response :success
+    assert_includes response.body, "BiblioRata support"
+    assert_includes response.body, LegalController.contact_email
+    assert_select "a[href=?]", delete_account_path
+    assert_select "a[href=?]", privacy_path
+  end
+
   test "no legal page shows template placeholders" do
     [ terms_path, privacy_path, delete_account_path ].each do |path|
       get path
