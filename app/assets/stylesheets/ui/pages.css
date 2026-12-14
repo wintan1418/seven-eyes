@@ -74,16 +74,6 @@
 
 .ld-vod { max-width: 44rem; margin: 24px auto 0; }
 
-.ld-features { max-width: 60rem; margin: 72px auto 0; display: grid; gap: 28px; }
-@media (min-width: 768px) { .ld-features { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
-.ld-feature { display: flex; flex-direction: column; gap: 14px; }
-.ld-feature-icon {
-  width: 44px; height: 44px; border-radius: 12px; background: var(--ui-accent-soft); color: var(--ui-accent);
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.ld-feature h2 { margin: 0 0 6px; font: 700 18px var(--ui-font); letter-spacing: -0.01em; }
-.ld-feature p { margin: 0; font: 400 15px/1.6 var(--ui-font); color: var(--ui-fg-muted); }
-
 .ld-voices { max-width: 60rem; margin: 80px auto 0; }
 .ld-voices h2 { margin: 0 0 20px; text-align: center; font: 700 22px var(--ui-font); letter-spacing: -0.02em; }
 /* A horizontal slider, not a stack: one card at a time on phones, 2–3 across wider. */

@@ -379,7 +379,7 @@ export default class extends Controller {
       try { canShareFile = navigator.canShare({ files: [file] }) } catch { canShareFile = false }
       if (canShareFile) {
         try {
-          await navigator.share({ files: [file], title: data.reference || "Parallel Scripture", text: data.url })
+          await navigator.share({ files: [file], title: data.reference || "BiblioRata", text: data.url })
           return
         } catch (e) {
           if (e?.name === "AbortError") return // the user closed the share sheet

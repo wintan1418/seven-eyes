@@ -1,0 +1,323 @@
+/* Marketing sections (prefix mk-): the "what it does" chapters on the landing
+   page (studies/landing) and the whole of /projection (projection/show).
+   Real screenshots sit in frames (marketing/_shot). Colours come from the UI
+   tokens, so every theme works without extra rules. */
+
+/* ── Page and shared type ───────────────────────────────────────────── */
+.mk-page main { padding: 0 20px; }
+
+.mk-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font: 600 13px var(--ui-font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ui-accent);
+}
+.mk-eyebrow .ui-icon { width: 16px; height: 16px; }
+
+/* ── Projection: opening ────────────────────────────────────────────── */
+.mk-hero {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 64px 0 24px;
+  text-align: center;
+}
+.mk-hero h1 {
+  margin: 0;
+  font: 500 clamp(40px, 7vw, 76px) / 1.04 var(--reader-font);
+  letter-spacing: -0.02em;
+  color: var(--ui-fg);
+}
+.mk-lede {
+  max-width: 40rem;
+  margin: 20px auto 0;
+  font: 400 18px / 1.6 var(--ui-font);
+  color: var(--ui-fg-muted);
+}
+.mk-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.mk-btn-lg { min-height: 48px; padding: 0 24px; font-size: 16px; text-decoration: none; }
+.mk-hero-note {
+  max-width: 34rem;
+  margin: 16px auto 0;
+  font: 400 14px / 1.5 var(--ui-font);
+  color: var(--ui-fg-subtle);
+}
+.mk-hero-note a { color: var(--ui-accent); font-weight: 600; }
+.mk-hero .mk-shot { margin-top: 48px; }
+
+/* "Free for now" */
+.mk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 6px 14px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 999px;
+  background: var(--ui-elevated);
+  font: 600 13px var(--ui-font);
+  letter-spacing: 0.04em;
+  color: var(--ui-fg);
+}
+.mk-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2f8f5b;
+  box-shadow: 0 0 0 4px rgba(47, 143, 91, 0.18);
+}
+
+/* ── What you need ──────────────────────────────────────────────────── */
+.mk-needs { max-width: 60rem; margin: 72px auto 0; }
+.mk-needs h2 {
+  margin: 0 0 20px;
+  text-align: center;
+  font: 700 14px var(--ui-font);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ui-fg-subtle);
+}
+.mk-needs-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  background: var(--ui-border);
+  list-style: none;
+}
+.mk-needs-list li { display: grid; gap: 4px; padding: 20px 22px; background: var(--ui-elevated); }
+.mk-needs-list b { font: 600 20px var(--reader-font); color: var(--ui-fg); }
+.mk-needs-list span { font: 400 14.5px / 1.5 var(--ui-font); color: var(--ui-fg-muted); }
+
+/* ── Chapters: words beside a screenshot ────────────────────────────── */
+.mk-chapters { display: grid; gap: 104px; max-width: 68rem; margin: 104px auto 0; }
+.mk-chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: 56px;
+}
+.mk-chapter.is-flipped .mk-chapter-text { order: 2; }
+.mk-chapter.is-text-only { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.mk-chapter.is-text-only .mk-chapter-text { max-width: 40rem; }
+
+.mk-chapter-text h2 {
+  margin: 0 0 14px;
+  font: 500 clamp(28px, 3.6vw, 40px) / 1.12 var(--reader-font);
+  letter-spacing: -0.01em;
+  color: var(--ui-fg);
+}
+.mk-chapter-text p {
+  margin: 0;
+  font: 400 16.5px / 1.65 var(--ui-font);
+  color: var(--ui-fg-muted);
+}
+.mk-chapter-text p + p { margin-top: 12px; }
+.mk-chapter-text b { font-weight: 600; color: var(--ui-fg); }
+.mk-chapter-text em { font-family: var(--reader-font); font-size: 1.08em; color: var(--ui-fg); }
+.mk-chapter-text .mk-chapter-cta { margin-top: 22px; }
+.mk-chapter-cta .ui-btn { text-decoration: none; }
+
+/* The chapter number on /projection */
+.mk-chapter-text .mk-step {
+  margin: 0 0 10px;
+  font: 500 15px var(--ui-font);
+  letter-spacing: 0.14em;
+  color: var(--ui-accent);
+}
+
+.mk-points { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.mk-points li {
+  position: relative;
+  padding-left: 22px;
+  font: 400 15px / 1.5 var(--ui-font);
+  color: var(--ui-fg-muted);
+}
+.mk-points li::before {
+  content: "";
+  position: absolute;
+  top: 0.6em;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ui-accent);
+  opacity: 0.7;
+}
+.mk-points b { font-weight: 600; color: var(--ui-fg); }
+.mk-points em { font-family: var(--reader-font); font-size: 1.08em; color: var(--ui-fg); }
+
+/* A grid of small facts under a chapter heading */
+.mk-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mk-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mk-grid li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 20px 22px;
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  background: var(--ui-elevated);
+}
+.mk-grid b { font: 600 19px / 1.25 var(--reader-font); color: var(--ui-fg); }
+.mk-grid span { font: 400 14.5px / 1.55 var(--ui-font); color: var(--ui-fg-muted); }
+.mk-grid em { font-family: var(--reader-font); font-size: 1.08em; color: var(--ui-fg); }
+
+/* ── Screenshots in frames ──────────────────────────────────────────── */
+.mk-shot { margin: 0; min-width: 0; }
+.mk-shot-frame {
+  overflow: hidden;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 14px;
+  background: #17120c;
+  box-shadow: var(--ui-shadow-lg);
+}
+.mk-shot-img { display: block; width: 100%; height: auto; }
+.mk-shot-caption {
+  margin-top: 10px;
+  text-align: center;
+  font: 400 13.5px var(--ui-font);
+  color: var(--ui-fg-subtle);
+}
+
+/* A laptop window: three dots across the top */
+.mk-shot-bar { display: flex; gap: 6px; padding: 10px 12px; background: #241b12; }
+.mk-shot-bar span { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 248, 234, 0.22); }
+
+/* A phone */
+.mk-shot--phone .mk-shot-frame {
+  max-width: 250px;
+  margin: 0 auto;
+  padding: 7px;
+  border-radius: 34px;
+  background: #1b140d;
+}
+.mk-shot--phone .mk-shot-img { border-radius: 27px; }
+
+/* A card (the follow-along code) */
+.mk-shot--card .mk-shot-frame { max-width: 300px; margin: 0 auto; }
+
+.mk-phones,
+.mk-pair,
+.mk-apps-phones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 24px;
+}
+.mk-phones .mk-shot:last-child,
+.mk-apps-phones .mk-shot:last-child { margin-top: 56px; }
+
+/* ── The apps ───────────────────────────────────────────────────────── */
+.mk-apps {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 48px;
+  max-width: 68rem;
+  margin: 104px auto 0;
+  padding: 48px 48px 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: 24px;
+  background: var(--ui-surface);
+}
+.mk-apps-text { padding-bottom: 48px; }
+.mk-apps h2 {
+  margin: 0 0 12px;
+  font: 500 clamp(28px, 3.6vw, 40px) / 1.12 var(--reader-font);
+  color: var(--ui-fg);
+}
+.mk-apps p { margin: 0; font: 400 16.5px / 1.6 var(--ui-font); color: var(--ui-fg-muted); }
+.mk-apps-stores { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.mk-apps-phones { align-items: end; margin-bottom: -60px; }
+
+.mk-store {
+  display: inline-grid;
+  gap: 1px;
+  min-width: 168px;
+  padding: 9px 18px;
+  border-radius: 12px;
+  background: var(--ui-fg);
+  color: var(--ui-bg);
+  text-decoration: none;
+}
+.mk-store-small { font: 500 11px var(--ui-font); letter-spacing: 0.04em; opacity: 0.8; }
+.mk-store-big { font: 600 18px var(--ui-font); }
+.mk-store.is-soon {
+  border: 1px dashed var(--ui-border-strong);
+  background: transparent;
+  color: var(--ui-fg-muted);
+}
+
+/* ── Questions ──────────────────────────────────────────────────────── */
+.mk-faq { max-width: 44rem; margin: 104px auto 0; }
+.mk-faq h2 {
+  margin: 0 0 20px;
+  text-align: center;
+  font: 500 clamp(28px, 3.6vw, 38px) / 1.15 var(--reader-font);
+  color: var(--ui-fg);
+}
+.mk-faq details { border-top: 1px solid var(--ui-border); }
+.mk-faq details:last-of-type { border-bottom: 1px solid var(--ui-border); }
+.mk-faq summary {
+  padding: 18px 28px 18px 0;
+  font: 600 17px var(--ui-font);
+  color: var(--ui-fg);
+  cursor: pointer;
+}
+.mk-faq details p {
+  margin: 0;
+  padding: 0 0 20px;
+  font: 400 16px / 1.65 var(--ui-font);
+  color: var(--ui-fg-muted);
+}
+.mk-faq a { color: var(--ui-accent); font-weight: 600; }
+
+/* ── Closing ────────────────────────────────────────────────────────── */
+.mk-final { max-width: 44rem; margin: 104px auto 0; padding-bottom: 88px; text-align: center; }
+.mk-final h2 {
+  margin: 0 0 12px;
+  font: 500 clamp(32px, 5vw, 52px) / 1.08 var(--reader-font);
+  color: var(--ui-fg);
+}
+.mk-final p { margin: 0; font: 400 17px / 1.6 var(--ui-font); color: var(--ui-fg-muted); }
+
+/* ── Phones and small tablets ───────────────────────────────────────── */
+@media (max-width: 860px) {
+  .mk-hero { padding-top: 40px; }
+  .mk-hero .mk-shot { margin-top: 32px; }
+  .mk-needs { margin-top: 48px; }
+  .mk-needs-list { grid-template-columns: 1fr; }
+
+  .mk-chapters { gap: 72px; margin-top: 72px; }
+  .mk-chapter { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .mk-chapter.is-flipped .mk-chapter-text { order: 0; }
+  .mk-grid,
+  .mk-grid--2 { grid-template-columns: 1fr; }
+
+  .mk-apps { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 72px; padding: 32px 22px 0; }
+  .mk-apps-text { padding-bottom: 0; }
+  .mk-faq,
+  .mk-final { margin-top: 72px; }
+}

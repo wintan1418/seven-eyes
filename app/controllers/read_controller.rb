@@ -21,7 +21,8 @@ class ReadController < ApplicationController
     return head(:no_content) if precache? && existing_study.nil?
 
     study = authenticated? ? latest_or_new_user_study : guest_study || new_guest_study
-    return redirect_to(study) if params[:ref].blank?
+    # /read?present=1 ("Open the console" on /projection): straight into preach mode.
+    return redirect_to(study_path(study, present: params[:present].presence && 1)) if params[:ref].blank?
 
     focus = ChapterFocus.call(params[:ref].to_s.first(80))
     pane = study.panes.first

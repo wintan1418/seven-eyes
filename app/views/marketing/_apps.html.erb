@@ -1,0 +1,30 @@
+<%# Where to get the apps. Android is on Google Play; the iPhone and iPad app
+    shows its App Store link once IOS_STORE_URL is set (it is in review until then). %>
+<% ios_url = ENV["IOS_STORE_URL"].presence %>
+<section class="mk-apps" aria-labelledby="mk-apps-title">
+  <div class="mk-apps-text">
+    <p class="mk-eyebrow">The apps</p>
+    <h2 id="mk-apps-title">Carry it with you</h2>
+    <p>The same Bible, notes and plans on your phone, with downloaded Bibles that open with no signal.</p>
+    <div class="mk-apps-stores">
+      <%= link_to NativeAppHelper::ANDROID_STORE_URL, class: "mk-store", target: "_blank", rel: "noopener" do %>
+        <span class="mk-store-small">Get it on</span><span class="mk-store-big">Google Play</span>
+      <% end %>
+      <% if ios_url %>
+        <%= link_to ios_url, class: "mk-store", target: "_blank", rel: "noopener" do %>
+          <span class="mk-store-small">Download on the</span><span class="mk-store-big">App Store</span>
+        <% end %>
+      <% else %>
+        <span class="mk-store is-soon">
+          <span class="mk-store-small">iPhone and iPad</span><span class="mk-store-big">Coming soon</span>
+        </span>
+      <% end %>
+    </div>
+  </div>
+  <div class="mk-apps-phones">
+    <%= render "marketing/shot", kind: :phone, src: "/marketing/app-home.jpg", width: 598, height: 1300,
+          alt: "The BiblioRata app's home screen with the verse of the day" %>
+    <%= render "marketing/shot", kind: :phone, src: "/marketing/app-reader.jpg", width: 598, height: 1300,
+          alt: "John chapter 3 open in the BiblioRata app" %>
+  </div>
+</section>
