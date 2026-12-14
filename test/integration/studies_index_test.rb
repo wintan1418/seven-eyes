@@ -6,7 +6,7 @@ class StudiesIndexTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".ps-landing"
     assert_select ".ld-nav"
-    assert_select ".mk-chapter", minimum: 3
+    assert_select ".mk-band", minimum: 3
     assert_select ".ld-foot"
   end
 

@@ -20,8 +20,15 @@ class ProjectionPageTest < ActionDispatch::IntegrationTest
   test "the landing page shows each part with a real screenshot and links to projection" do
     get root_path
     assert_response :success
-    assert_select ".mk-chapter", 3
+    assert_select ".mk-open h1", /The Word/
+    assert_select ".mk-read .mk-theme", 3
+    assert_select ".mk-study .mk-plate img[src='/marketing/art-scribe.webp']"
+    assert_select ".mk-preach .mk-badge", /Free for now/
+    assert_select ".mk-foot a[href='https://oluwintan.com']", "Oluwadare Technology Ltd"
     assert_select "a[href=?]", projection_path, minimum: 2
+    %w[art-light.webp art-scribe.webp art-preaching.webp reader.jpg console.jpg].each do |file|
+      assert File.exist?(Rails.root.join("public/marketing", file)), "missing #{file}"
+    end
     assert_select ".mk-apps a[href=?]", NativeAppHelper::ANDROID_STORE_URL
     assert_includes response.body, "public domain or openly licensed"
     assert_not_includes response.body, "all public domain"

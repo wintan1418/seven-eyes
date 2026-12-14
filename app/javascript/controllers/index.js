@@ -21,6 +21,9 @@ application.register("auto-submit", AutoSubmitController)
 import AutoscrollController from "./autoscroll_controller"
 application.register("autoscroll", AutoscrollController)
 
+import MarketingController from "./marketing_controller"
+application.register("marketing", MarketingController)
+
 import ListenOptionsController from "./listen_options_controller"
 application.register("listen-options", ListenOptionsController)
 
