@@ -3,7 +3,13 @@
   <meta name="description" content="A calm, free Bible reader for pastors and serious readers. Compare translations side by side, follow 343,000+ cross-references, and carry the same passage into the pulpit — live projection your congregation follows on their phones. No account needed.">
 <% end %>
 
-<div class="ld-page ps-landing">
+<%# The landing page for website visitors. A candlelit opening over an
+    engraving, then the product one part at a time: Read on vellum, Study
+    beside the scribe, Preach in the dark of the hall. The engravings are
+    Gustave Doré's (public domain; see Credits). Styles: ui/marketing.css
+    (mk-). Motion: marketing_controller.js, which only adds to a page that
+    already reads top to bottom without it. %>
+<div class="ld-page ps-landing mk-land" data-controller="marketing">
   <header class="ui-appbar ld-appbar ld-nav">
     <div class="ui-appbar-start">
       <%= link_to root_path, class: "ui-brand" do %>
@@ -21,94 +27,145 @@
     </nav>
   </header>
 
-  <main>
-    <section class="ld-hero">
-      <p class="ld-eyebrow">Free &middot; no account needed</p>
-      <h1>The Word, laid open.</h1>
-      <p class="ld-lede">
-        A calm Bible reader for study and for the pulpit. Read any passage, compare translations
-        side by side, trace cross-references &mdash; and on Sunday, put it on the screen while your
-        congregation follows on their phones.
-      </p>
-
-      <%= form_with url: studies_path, method: :post, class: "ps-quick-open ld-search" do %>
-        <%= icon(:search) %>
-        <%= text_field_tag :reference, nil, class: "ld-search-input", autocomplete: "off",
-              spellcheck: "false", autocapitalize: "none", inputmode: "search", enterkeyhint: "go",
-              placeholder: "John 3:16, Psalm 23, rom 8…", "aria-label": "Open a passage" %>
-        <%= hidden_field_tag :pane_count, 1 %>
-        <button type="submit" class="ui-btn is-accent ld-search-go">Read</button>
-      <% end %>
-      <div class="ld-quick">
-        <span>Try</span>
-        <% [ "John 1", "Psalm 23", "Romans 8", "Isaiah 40" ].each do |ref| %>
-          <%= button_to ref, studies_path, params: { reference: ref, pane_count: 1 }, class: "ui-pill", form: { class: "contents" } %>
-        <% end %>
+  <main class="mk-main">
+    <%# ── Opening: candlelight over "The Creation of Light" ── %>
+    <section class="mk-open mk-night" aria-labelledby="mk-open-title">
+      <div class="mk-art" aria-hidden="true" data-marketing-target="drift">
+        <%= image_tag "/marketing/art-light.webp", alt: "", width: 1600, height: 2017, fetchpriority: "high" %>
       </div>
+      <div class="mk-open-inner">
+        <p class="mk-eyebrow mk-rise">Free &middot; no account needed</p>
+        <h1 id="mk-open-title" class="mk-display mk-rise">The Word, <em>laid open.</em></h1>
+        <p class="mk-open-lede mk-rise">
+          A calm Bible for reading, for study and for the pulpit. Open any passage, compare
+          translations side by side, and on Sunday put it on the screen.
+        </p>
+
+        <%= form_with url: studies_path, method: :post, class: "ps-quick-open ld-search mk-open-search mk-rise" do %>
+          <%= icon(:search) %>
+          <%= text_field_tag :reference, nil, class: "ld-search-input", autocomplete: "off",
+                spellcheck: "false", autocapitalize: "none", inputmode: "search", enterkeyhint: "go",
+                placeholder: "John 3:16, Psalm 23, rom 8…", "aria-label": "Open a passage" %>
+          <%= hidden_field_tag :pane_count, 1 %>
+          <button type="submit" class="ui-btn is-accent ld-search-go">Read</button>
+        <% end %>
+        <div class="ld-quick mk-rise">
+          <span>Try</span>
+          <% [ "John 1", "Psalm 23", "Romans 8", "Isaiah 40" ].each do |ref| %>
+            <%= button_to ref, studies_path, params: { reference: ref, pane_count: 1 }, class: "ui-pill", form: { class: "contents" } %>
+          <% end %>
+        </div>
+      </div>
+
+      <%# The shelf, in numbers. %>
+      <dl class="mk-figures mk-rise" aria-label="On our own shelves">
+        <div><dt data-marketing-target="count" data-count="<%= @canon_stats[:translations] %>"><%= @canon_stats[:translations] %></dt><dd>translations</dd></div>
+        <div><dt data-marketing-target="count" data-count="<%= @canon_stats[:cross_references] %>"><%= number_with_delimiter(@canon_stats[:cross_references]) %></dt><dd>cross-references</dd></div>
+        <div><dt>66</dt><dd>books, one tap away</dd></div>
+        <div><dt>Free</dt><dd>to read, no account</dd></div>
+      </dl>
+      <p class="mk-art-credit">Gustave Doré, <cite>The Creation of Light</cite></p>
     </section>
 
-    <div class="ld-vod">
-      <%= render "daily_words/card", word: @daily_word, compact: true, heading_id: "vod-title" %>
-    </div>
-
-    <% if @faith_term %>
-      <div class="ld-glossary">
-        <%= render "faith_terms/slider", terms: @faith_slides, roots: @faith_slide_roots, total: @faith_total, everywhere: true,
-                   title: "Words of the faith" %>
+    <%# ── Read: on vellum, the reader rising out of the opening ── %>
+    <section class="mk-band mk-read" aria-labelledby="mk-read-title">
+      <div class="mk-read-shot mk-rise">
+        <%= render "marketing/shot", src: "/marketing/reader.jpg", width: 1800, height: 1125,
+              alt: "John chapter 3 in the BiblioRata reader on a laptop" %>
       </div>
-    <% end %>
-
-    <%# What it does, one part at a time, each shown as it really looks. %>
-    <section class="mk-chapters" aria-label="What you can do">
-      <article class="mk-chapter">
-        <div class="mk-chapter-text">
+      <div class="mk-wrap mk-split">
+        <div class="mk-copy mk-rise">
+          <p class="mk-numeral" aria-hidden="true">I</p>
           <p class="mk-eyebrow"><%= icon(:book) %> Read</p>
-          <h2>A page you can settle into</h2>
-          <p>One clean column of Scripture, the book and chapter a tap away. Choose the look that suits the hour: Vellum, Paper or Candlelight. Set the text size you like, and listen to the chapter read aloud.</p>
+          <h2 id="mk-read-title" class="mk-title">A page you can settle into</h2>
+          <p>One clean column of Scripture, the book and chapter a tap away. Set the text size you like, listen to the chapter read aloud, and pick up where you left off.</p>
           <ul class="mk-points">
             <li>Type a reference the way you say it: <em>rom 8</em>, <em>1 cor 13</em>, <em>Psalm 23</em></li>
-            <li>Your place is remembered</li>
             <li>No account needed to read</li>
           </ul>
         </div>
-        <%= render "marketing/shot", src: "/marketing/reader.jpg", width: 1800, height: 1125,
-              alt: "John chapter 3 in the BiblioRata reader on a laptop" %>
-      </article>
-
-      <article class="mk-chapter is-flipped">
-        <div class="mk-chapter-text">
-          <p class="mk-eyebrow"><%= icon(:columns) %> Study</p>
-          <h2>Go as deep as the passage asks</h2>
-          <p>Compare up to four translations side by side and follow <%= number_with_delimiter(@canon_stats[:cross_references]) %> cross-references. Look up the Hebrew and Greek behind a word, read the commentary, and keep your notes and highlights.</p>
-          <ul class="mk-points">
-            <li>Search the whole Bible by reference or by words</li>
-            <li>Reading plans that pace you through a book or the whole Bible</li>
-            <li>AI study help, the Rabbi and Find a Verse, with a free account</li>
-          </ul>
+        <%# The same verse in each look. %>
+        <div class="mk-themes mk-rise" aria-label="Three looks for the page">
+          <% [ [ "vellum", "Vellum", "for the day" ], [ "paper", "Paper", "clean and bright" ], [ "candlelight", "Candlelight", "for evening study" ] ].each do |key, name, note| %>
+            <figure class="mk-theme mk-theme--<%= key %>">
+              <blockquote><sup>1</sup> The <span class="mk-sc">Lord</span> is my shepherd; I shall not want.</blockquote>
+              <figcaption><b><%= name %></b><span><%= note %></span></figcaption>
+            </figure>
+          <% end %>
         </div>
-        <div class="mk-phones">
-          <%= render "marketing/shot", kind: :phone, src: "/marketing/app-search.jpg", width: 598, height: 1300,
-                alt: "Search results for love your enemies in the BiblioRata app" %>
-          <%= render "marketing/shot", kind: :phone, src: "/marketing/app-more.jpg", width: 598, height: 1300,
-                alt: "Themes, offline Bibles and the glossary in the BiblioRata app" %>
-        </div>
-      </article>
-
-      <article class="mk-chapter">
-        <div class="mk-chapter-text">
-          <p class="mk-eyebrow"><%= icon(:presentation) %> Preach</p>
-          <h2>The same passage, on the big screen</h2>
-          <p>On Sunday, put the Word on the projector verse by verse from an operator console, while your congregation follows on their phones. Songs, slides and a phone remote are built in, and it keeps working when the church Wi-Fi drops.</p>
-          <p class="mk-chapter-cta">
-            <%= link_to projection_path, class: "ui-btn is-primary" do %>See how projection works<% end %>
-          </p>
-        </div>
-        <%= render "marketing/shot", src: "/marketing/console.jpg", width: 1800, height: 1125,
-              alt: "The BiblioRata operator console with a service queued, Romans 8:28 in preview and John 3:16 live" %>
-      </article>
+      </div>
     </section>
 
-    <%= render "marketing/apps" %>
+    <%# ── Study: beside the scribe ── %>
+    <section class="mk-band mk-study" aria-labelledby="mk-study-title">
+      <div class="mk-wrap mk-split mk-split--art">
+        <figure class="mk-plate mk-rise">
+          <%= image_tag "/marketing/art-scribe.webp", alt: "Baruch writing down the words of Jeremiah, an engraving by Gustave Doré", width: 1100, height: 1354, loading: "lazy" %>
+          <figcaption>Baruch writes Jeremiah&rsquo;s words &middot; Gustave Doré</figcaption>
+        </figure>
+        <div class="mk-copy mk-rise">
+          <p class="mk-numeral" aria-hidden="true">II</p>
+          <p class="mk-eyebrow"><%= icon(:columns) %> Study</p>
+          <h2 id="mk-study-title" class="mk-title">Go as deep as the passage asks</h2>
+          <p>Lay translations side by side, follow the thread of a verse through the whole Bible, and look behind the English to the Hebrew and Greek.</p>
+          <dl class="mk-ledger">
+            <div><dt>Compare</dt><dd>Up to four translations side by side</dd></div>
+            <div><dt>Trace</dt><dd><%= number_with_delimiter(@canon_stats[:cross_references]) %> cross-references, one tap away</dd></div>
+            <div><dt>Dig</dt><dd>The original word, its meaning and how to say it</dd></div>
+            <div><dt>Keep</dt><dd>Notes, highlights and reading plans</dd></div>
+            <div><dt>Ask</dt><dd>AI study help, the Rabbi and Find a Verse, with a free account</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <%# ── Word for today ── %>
+    <section class="mk-band mk-today" aria-label="Word for today">
+      <div class="mk-rule" aria-hidden="true"><span>&#10086;</span></div>
+      <div class="ld-vod mk-rise">
+        <%= render "daily_words/card", word: @daily_word, compact: true, heading_id: "vod-title" %>
+      </div>
+    </section>
+
+    <%# ── Preach: the dark of the hall ── %>
+    <section class="mk-band mk-preach mk-night" aria-labelledby="mk-preach-title">
+      <div class="mk-art mk-art--side" aria-hidden="true">
+        <%= image_tag "/marketing/art-preaching.webp", alt: "", width: 1600, height: 1985, loading: "lazy" %>
+      </div>
+      <div class="mk-wrap">
+        <div class="mk-copy mk-copy--centre mk-rise">
+          <p class="mk-numeral" aria-hidden="true">III</p>
+          <p class="mk-badge"><span class="mk-badge-dot" aria-hidden="true"></span> Free for now</p>
+          <h2 id="mk-preach-title" class="mk-title mk-title--xl">The same passage, <em>on the big screen</em></h2>
+          <p>An operator console for Sunday. Scripture verse by verse, songs and slides on the projector, and the passage following on every phone in the room. It keeps working when the church Wi-Fi drops.</p>
+          <p class="mk-actions">
+            <%= link_to "See how projection works", projection_path, class: "ui-btn is-accent mk-btn-lg" %>
+            <%= link_to "Open the console", read_path(present: 1), class: "ui-btn mk-btn-lg" %>
+          </p>
+        </div>
+        <div class="mk-stage mk-rise">
+          <%= render "marketing/shot", src: "/marketing/console.jpg", width: 1800, height: 1125,
+                alt: "The BiblioRata operator console with a service queued, Romans 8:28 in preview and John 3:16 live" %>
+        </div>
+        <ul class="mk-trio mk-rise">
+          <li><b>Phones follow</b><span>Scan a code and the passage moves with the pulpit. No app, no account.</span></li>
+          <li><b>Thirteen slide designs</b><span>Or your own picture, video and church logo.</span></li>
+          <li><b>Songs built in</b><span>A hymnal of more than a hundred hymns, plus your own.</span></li>
+        </ul>
+        <p class="mk-art-credit">Gustave Doré, <cite>The Apostles Preaching</cite></p>
+      </div>
+    </section>
+
+    <% if @faith_term %>
+      <section class="mk-band mk-glossary">
+        <div class="ld-glossary mk-rise">
+          <%= render "faith_terms/slider", terms: @faith_slides, roots: @faith_slide_roots, total: @faith_total, everywhere: true,
+                     title: "Words of the faith" %>
+        </div>
+      </section>
+    <% end %>
+
+    <div class="mk-band mk-apps-band mk-rise"><%= render "marketing/apps" %></div>
 
     <% if @testimonials.present? %>
       <section class="ld-voices" aria-labelledby="voices-title">
@@ -152,30 +209,63 @@
       </p>
     <% end %>
 
-    <section class="ld-stats ps-canon-stats" aria-label="On our own shelves">
-      <span><b><%= @canon_stats[:translations] %></b> translations</span>
-      <span><b><%= number_with_delimiter(@canon_stats[:verses]) %></b> verses</span>
-      <span><b><%= number_with_delimiter(@canon_stats[:cross_references]) %></b> cross-references</span>
-      <span>public domain or openly licensed, served from our own shelves</span>
+
+    <%# ── Closing ── %>
+    <section class="mk-close" aria-labelledby="mk-close-title">
+      <div class="mk-rule" aria-hidden="true"><span>&#10086;</span></div>
+      <h2 id="mk-close-title" class="mk-display mk-display--close mk-rise">Open the book.</h2>
+      <%= form_with url: studies_path, method: :post, class: "ps-quick-open ld-search mk-rise" do %>
+        <%= icon(:search) %>
+        <%= text_field_tag :reference, nil, id: "reference_close", class: "ld-search-input", autocomplete: "off",
+              spellcheck: "false", autocapitalize: "none", inputmode: "search", enterkeyhint: "go",
+              placeholder: "Where shall we begin?", "aria-label": "Open a passage" %>
+        <%= hidden_field_tag :pane_count, 1, id: "pane_count_close" %>
+        <button type="submit" class="ui-btn is-accent ld-search-go">Read</button>
+      <% end %>
+      <p class="ld-stats ps-canon-stats mk-shelf" aria-label="On our own shelves">
+        <span><b><%= @canon_stats[:translations] %></b> translations</span>
+        <span><b><%= number_with_delimiter(@canon_stats[:verses]) %></b> verses</span>
+        <span><b><%= number_with_delimiter(@canon_stats[:cross_references]) %></b> cross-references</span>
+        <span>public domain or openly licensed, served from our own shelves</span>
+      </p>
     </section>
   </main>
 
-  <footer class="ld-footer ld-foot">
-    <div class="ld-footer-brand">
-      <span class="ui-brand-mark" aria-hidden="true"><%= icon(:book) %></span> BiblioRata
+  <footer class="ld-foot mk-foot" aria-label="About BiblioRata">
+    <div class="mk-foot-grid">
+      <div class="mk-foot-brand">
+        <div class="ld-footer-brand"><span class="ui-brand-mark" aria-hidden="true"><%= icon(:book) %></span> BiblioRata</div>
+        <p>A calm Bible for reading, for study and for the pulpit.</p>
+        <p class="mk-foot-verse">&ldquo;Thy word is a lamp unto my feet, and a light unto my path.&rdquo; <span>Psalm 119:105</span></p>
+      </div>
+      <nav class="mk-foot-col" aria-label="The book">
+        <p class="mk-foot-head">The book</p>
+        <%= link_to "Read", read_path %>
+        <%= link_to "Word for today", "/today" %>
+        <%= link_to "Glossary of the Faith", faith_terms_path if @faith_term %>
+        <%= link_to "Guide", guide_path %>
+        <%= link_to "What's new", whats_new_path %>
+      </nav>
+      <nav class="mk-foot-col" aria-label="For churches">
+        <p class="mk-foot-head">For churches</p>
+        <%= link_to "Projection", projection_path %>
+        <%= link_to "Open the console", read_path(present: 1) %>
+        <%= link_to "Support BiblioRata", "/give" %>
+      </nav>
+      <nav class="mk-foot-col" aria-label="Account and trust">
+        <p class="mk-foot-head">Account</p>
+        <%= link_to "Sign in", new_session_path %>
+        <%= link_to "Create account", new_registration_path %>
+        <a href="/testimonials/new">Leave a testimonial</a>
+        <%= link_to "Support", support_path %>
+        <%= link_to "Terms", terms_path %>
+        <%= link_to "Privacy", privacy_path %>
+        <%= link_to "Credits", credits_path %>
+      </nav>
     </div>
-    <nav class="ld-foot-links" aria-label="Footer">
-      <%= link_to "Projection", projection_path %>
-      <%= link_to "Guide", guide_path %>
-      <%= link_to "Glossary of the Faith", faith_terms_path if @faith_term %>
-      <%= link_to "What's new", whats_new_path %>
-      <%= link_to "Sign in", new_session_path %>
-      <%= link_to "Create account", new_registration_path %>
-      <a href="/testimonials/new">Leave a testimonial</a>
-      <%= link_to "Support", support_path %>
-      <%= link_to "Terms", terms_path %>
-      <%= link_to "Privacy", privacy_path %>
-      <%= link_to "Credits", credits_path %>
-    </nav>
+    <p class="mk-foot-base">
+      <span>&copy; <%= Date.current.year %> BiblioRata</span>
+      <span>Built by <%= link_to "Oluwadare Technology Ltd", "https://oluwintan.com", target: "_blank", rel: "noopener" %>, founded by Juwon Oluwadare</span>
+    </p>
   </footer>
 </div>

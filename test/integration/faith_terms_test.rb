@@ -37,7 +37,7 @@ class FaithTermsTest < ActionDispatch::IntegrationTest
     assert_select ".hm-gl-slide[href=?]", faith_term_path(@faith), count: 0
     assert_select ".hm-gl-slide.is-more[href=?]", faith_terms_path
     assert_select ".hm-gl-root", text: /χάρις/
-    assert_select ".ld-foot-links a[href=?]", faith_terms_path
+    assert_select ".mk-foot a[href=?]", faith_terms_path
   end
 
   test "readers' testimonials are a slider on the landing page, not a stack" do
@@ -56,7 +56,7 @@ class FaithTermsTest < ActionDispatch::IntegrationTest
     get root_path
     assert_response :success
     assert_select ".hm-glossary", count: 0
-    assert_select ".ld-foot-links a[href=?]", faith_terms_path, count: 0
+    assert_select ".mk-foot a[href=?]", faith_terms_path, count: 0
   end
 
   test "a term page: definition, root word from the lexicon, verse text linking into the reader, visible related terms" do

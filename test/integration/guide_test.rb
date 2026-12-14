@@ -32,7 +32,7 @@ class GuideTest < ActionDispatch::IntegrationTest
     delete session_path
     get root_path
     assert_select ".ps-landing"
-    assert_select ".ld-foot-links a[href=?]", guide_path
+    assert_select ".mk-foot a[href=?]", guide_path
   end
 
   test "the illustrated field guide renders for a signed-in user" do
