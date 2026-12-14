@@ -107,6 +107,7 @@ class LiveSessionsTest < ActionDispatch::IntegrationTest
                                        verse_start: 16, verse_end: 16)
     get live_session_path(live.code)
     assert_response :success
+    assert_select ".rp-report a[href^='mailto:']", "Report this page"
     assert_includes response.body, "only begotten Son"
     assert_select ".ps-live-verse.is-now[data-num='16']"
     assert_select ".ps-live-ended[hidden]"

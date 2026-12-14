@@ -19,6 +19,11 @@ class ProjectionPageTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the footer links to giving only when giving is open" do
+    get projection_path
+    assert_select ".mk-foot a[href=?]", give_path, GivingController.public? ? 1 : 0
+  end
+
   test "the build credit is a card that opens in place, on both public pages" do
     [ root_path, projection_path ].each do |path|
       get path

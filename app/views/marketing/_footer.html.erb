@@ -19,7 +19,7 @@
       <p class="mk-foot-head">For churches</p>
       <%= link_to "Projection", projection_path %>
       <%= link_to "Open the console", read_path(present: 1) %>
-      <%= link_to "Support BiblioRata", "/give" %>
+      <%= link_to "Support BiblioRata", give_path if GivingController.public? %>
     </nav>
     <nav class="mk-foot-col" aria-label="Account and trust">
       <p class="mk-foot-head">Account</p>
