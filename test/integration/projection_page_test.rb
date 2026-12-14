@@ -6,14 +6,25 @@ class ProjectionPageTest < ActionDispatch::IntegrationTest
   test "the projection page is public and says it is free for now" do
     get projection_path
     assert_response :success
-    assert_select ".mk-badge", /Free for now/
-    assert_select "h1", "Put the Word on the screen."
+    assert_select ".mk-open .mk-badge", /Free for now/
+    assert_select "h1", /Put the Word/
     assert_select "a[href=?]", read_path(present: 1), minimum: 2
     assert_select "a[href=?]", guide_path(anchor: "preaching")
     assert_select ".mk-shot img[src='/marketing/console.jpg']"
+    assert_select ".mk-numeral", 7
+    assert_select ".mk-keys li", 5
     assert_includes response.body, "What does it cost?"
-    %w[console.jpg looks-tab.jpg song-bank.jpg follow-code.jpg follow-phone.jpg].each do |file|
-      assert File.exist?(Rails.root.join("public/marketing", file)), "missing screenshot #{file}"
+    %w[console.jpg looks-tab.jpg song-bank.jpg follow-code.jpg follow-phone.jpg art-sermon.webp art-synagogue.webp art-boat.webp].each do |file|
+      assert File.exist?(Rails.root.join("public/marketing", file)), "missing #{file}"
+    end
+  end
+
+  test "the build credit is a card that opens in place, on both public pages" do
+    [ root_path, projection_path ].each do |path|
+      get path
+      assert_select ".mk-foot button[data-testid=built-by][data-action='build-credit#open']", "Oluwadare Technology Ltd"
+      assert_select ".mk-foot dialog.ocr-card .ocr-facts dd", "Juwon Oluwadare"
+      assert_select ".mk-foot p dialog", 0, "a paragraph cannot hold the dialog"
     end
   end
 
@@ -24,7 +35,6 @@ class ProjectionPageTest < ActionDispatch::IntegrationTest
     assert_select ".mk-read .mk-theme", 3
     assert_select ".mk-study .mk-plate img[src='/marketing/art-scribe.webp']"
     assert_select ".mk-preach .mk-badge", /Free for now/
-    assert_select ".mk-foot a[href='https://oluwintan.com']", "Oluwadare Technology Ltd"
     assert_select "a[href=?]", projection_path, minimum: 2
     %w[art-light.webp art-scribe.webp art-preaching.webp reader.jpg console.jpg].each do |file|
       assert File.exist?(Rails.root.join("public/marketing", file)), "missing #{file}"

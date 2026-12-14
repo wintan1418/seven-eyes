@@ -24,6 +24,7 @@
 @import "./ui/reading_along.css"; /* verse being read aloud, auto-scroll button */
 @import "./ui/pages.css";
 @import "./ui/marketing.css"; /* landing chapters and /projection (mk-) */
+@import "./ui/build_credit.css"; /* the "Built by" card in the public footer (ocr-) */
 @import "./ui/give.css"; /* /give: support BiblioRata */
 @import "./ui/daily_word.css";
 @import "./ui/faith.css";

@@ -1,10 +1,12 @@
-/* Marketing sections (prefix mk-): the "what it does" chapters on the landing
-   page (studies/landing) and the whole of /projection (projection/show).
-   Real screenshots sit in frames (marketing/_shot). Colours come from the UI
-   tokens, so every theme works without extra rules. */
+/* The public pages (prefix mk-): the landing page (studies/landing) and
+   /projection (projection/show), with their shared footer (marketing/_footer).
+   Full-width bands, each with its own ground; real screenshots in frames
+   (marketing/_shot); Doré's engravings behind the night bands. Colours come
+   from the UI tokens, so every theme works without extra rules.
 
-/* ── Page and shared type ───────────────────────────────────────────── */
-.mk-page main { padding: 0 20px; }
+   Order: shared pieces, then bands and type, then each section, then phones. */
+
+/* ── Shared pieces ──────────────────────────────────────────────────── */
 
 .mk-eyebrow {
   display: inline-flex;
@@ -18,25 +20,7 @@
 }
 .mk-eyebrow .ui-icon { width: 16px; height: 16px; }
 
-/* ── Projection: opening ────────────────────────────────────────────── */
-.mk-hero {
-  max-width: 68rem;
-  margin: 0 auto;
-  padding: 64px 0 24px;
-  text-align: center;
-}
-.mk-hero h1 {
-  margin: 0;
-  font: 500 clamp(40px, 7vw, 76px) / 1.04 var(--reader-font);
-  letter-spacing: -0.02em;
-  color: var(--ui-fg);
-}
-.mk-lede {
-  max-width: 40rem;
-  margin: 20px auto 0;
-  font: 400 18px / 1.6 var(--ui-font);
-  color: var(--ui-fg-muted);
-}
+/* Buttons and a small note under a headline */
 .mk-hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -52,7 +36,6 @@
   color: var(--ui-fg-subtle);
 }
 .mk-hero-note a { color: var(--ui-accent); font-weight: 600; }
-.mk-hero .mk-shot { margin-top: 48px; }
 
 /* "Free for now" */
 .mk-badge {
@@ -76,69 +59,7 @@
   box-shadow: 0 0 0 4px rgba(47, 143, 91, 0.18);
 }
 
-/* ── What you need ──────────────────────────────────────────────────── */
-.mk-needs { max-width: 60rem; margin: 72px auto 0; }
-.mk-needs h2 {
-  margin: 0 0 20px;
-  text-align: center;
-  font: 700 14px var(--ui-font);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ui-fg-subtle);
-}
-.mk-needs-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--ui-border);
-  border-radius: 16px;
-  background: var(--ui-border);
-  list-style: none;
-}
-.mk-needs-list li { display: grid; gap: 4px; padding: 20px 22px; background: var(--ui-elevated); }
-.mk-needs-list b { font: 600 20px var(--reader-font); color: var(--ui-fg); }
-.mk-needs-list span { font: 400 14.5px / 1.5 var(--ui-font); color: var(--ui-fg-muted); }
-
-/* ── Chapters: words beside a screenshot ────────────────────────────── */
-.mk-chapters { display: grid; gap: 104px; max-width: 68rem; margin: 104px auto 0; }
-.mk-chapter {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: center;
-  gap: 56px;
-}
-.mk-chapter.is-flipped .mk-chapter-text { order: 2; }
-.mk-chapter.is-text-only { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.mk-chapter.is-text-only .mk-chapter-text { max-width: 40rem; }
-
-.mk-chapter-text h2 {
-  margin: 0 0 14px;
-  font: 500 clamp(28px, 3.6vw, 40px) / 1.12 var(--reader-font);
-  letter-spacing: -0.01em;
-  color: var(--ui-fg);
-}
-.mk-chapter-text p {
-  margin: 0;
-  font: 400 16.5px / 1.65 var(--ui-font);
-  color: var(--ui-fg-muted);
-}
-.mk-chapter-text p + p { margin-top: 12px; }
-.mk-chapter-text b { font-weight: 600; color: var(--ui-fg); }
-.mk-chapter-text em { font-family: var(--reader-font); font-size: 1.08em; color: var(--ui-fg); }
-.mk-chapter-text .mk-chapter-cta { margin-top: 22px; }
-.mk-chapter-cta .ui-btn { text-decoration: none; }
-
-/* The chapter number on /projection */
-.mk-chapter-text .mk-step {
-  margin: 0 0 10px;
-  font: 500 15px var(--ui-font);
-  letter-spacing: 0.14em;
-  color: var(--ui-accent);
-}
-
+/* A short list of points */
 .mk-points { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
 .mk-points li {
   position: relative;
@@ -160,7 +81,7 @@
 .mk-points b { font-weight: 600; color: var(--ui-fg); }
 .mk-points em { font-family: var(--reader-font); font-size: 1.08em; color: var(--ui-fg); }
 
-/* A grid of small facts under a chapter heading */
+/* A grid of small facts */
 .mk-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -217,15 +138,12 @@
 /* A card (the follow-along code) */
 .mk-shot--card .mk-shot-frame { max-width: 300px; margin: 0 auto; }
 
-.mk-phones,
-.mk-pair,
-.mk-apps-phones {
+.mk-pair,.mk-apps-phones {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   gap: 24px;
 }
-.mk-phones .mk-shot:last-child,
 .mk-apps-phones .mk-shot:last-child { margin-top: 56px; }
 
 /* ── The apps ───────────────────────────────────────────────────────── */
@@ -295,17 +213,10 @@
 .mk-faq a { color: var(--ui-accent); font-weight: 600; }
 
 /* ── Closing ────────────────────────────────────────────────────────── */
-.mk-final { max-width: 44rem; margin: 104px auto 0; padding-bottom: 88px; text-align: center; }
-.mk-final h2 {
-  margin: 0 0 12px;
-  font: 500 clamp(32px, 5vw, 52px) / 1.08 var(--reader-font);
-  color: var(--ui-fg);
-}
-.mk-final p { margin: 0; font: 400 17px / 1.6 var(--ui-font); color: var(--ui-fg-muted); }
 
 /* ══════════════════════════════════════════════════════════════════════
-   The landing page (studies/landing): full-width bands, each with its own
-   ground. Night bands are candlelit whatever theme the visitor chose.
+   Bands and their grounds. Night bands are candlelit whatever theme the
+   visitor chose.
    ══════════════════════════════════════════════════════════════════════ */
 
 .mk-land .mk-main { padding: 0; }
@@ -637,8 +548,66 @@
   font: 400 13.5px var(--ui-font);
   color: var(--ui-fg-subtle);
 }
-.mk-foot-base a { color: var(--ui-fg); font-weight: 600; text-decoration: none; }
-.mk-foot-base a:hover { text-decoration: underline; }
+
+/* ── /projection ────────────────────────────────────────────────────── */
+/* What you need: three figures, set in words */
+.mk-figures--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mk-figures--3 dt { font-size: clamp(24px, 3vw, 36px); }
+
+/* On a night band the plain button is a quiet outline, and notes are lighter. */
+.mk-night .ui-btn:not(.is-accent):not(.is-primary) {
+  border-color: rgba(241, 230, 204, 0.35);
+  background: rgba(241, 230, 204, 0.06);
+  color: var(--ui-fg);
+}
+.mk-open .mk-badge { border-color: rgba(216, 178, 90, 0.4); background: rgba(216, 178, 90, 0.1); color: var(--ui-fg); }
+.mk-open .mk-hero-note { color: var(--ui-fg-subtle); }
+
+/* Phones follow */
+.mk-follow .mk-wrap { position: relative; z-index: 1; }
+.mk-follow .mk-pair { align-items: center; }
+
+/* A screenshot the full width of the page, under its words */
+.mk-wide-shot { margin-top: 48px; }
+.mk-proj .mk-grid { margin-top: 40px; }
+
+/* The live buttons, as keys */
+.mk-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mk-keys li {
+  display: grid;
+  gap: 4px;
+  padding: 16px 14px;
+  border: 1px solid var(--ui-border-strong);
+  border-bottom-width: 3px;
+  border-radius: 12px;
+  background: var(--ui-elevated);
+  text-align: center;
+}
+.mk-keys b {
+  font: 700 13px var(--ui-font);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ui-fg);
+}
+.mk-keys span { font: 400 13px / 1.4 var(--ui-font); color: var(--ui-fg-muted); }
+
+/* Questions */
+.mk-faq-band { padding-right: 20px; padding-bottom: 0; padding-left: 20px; }
+.mk-faq-band .mk-faq { margin-top: 0; }
+.mk-faq-band .mk-title { margin: 32px 0 24px; text-align: center; }
+.mk-close-lede {
+  max-width: 34rem;
+  margin: 18px auto 0;
+  font: 400 18px / 1.6 var(--ui-font);
+  color: var(--ui-fg-muted);
+}
 
 /* ── Arriving: only while the controller is running ─────────────────── */
 .mk-moving .mk-rise {
@@ -650,21 +619,13 @@
 
 /* ── Phones and small tablets ───────────────────────────────────────── */
 @media (max-width: 860px) {
-  .mk-hero { padding-top: 40px; }
-  .mk-hero .mk-shot { margin-top: 32px; }
-  .mk-needs { margin-top: 48px; }
-  .mk-needs-list { grid-template-columns: 1fr; }
 
-  .mk-chapters { gap: 72px; margin-top: 72px; }
-  .mk-chapter { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .mk-chapter.is-flipped .mk-chapter-text { order: 0; }
   .mk-grid,
   .mk-grid--2 { grid-template-columns: 1fr; }
 
   .mk-apps { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 72px; padding: 32px 22px 0; }
   .mk-apps-text { padding-bottom: 0; }
-  .mk-faq,
-  .mk-final { margin-top: 72px; }
+  .mk-faq { margin-top: 72px; }
   /* The landing page */
   .mk-land .ld-nav-links .ui-btn { white-space: nowrap; }
   .mk-band { padding: 72px 0; }
@@ -692,6 +653,10 @@
   .mk-glossary,
   .mk-apps-band { padding: 72px 20px 0; }
   .mk-land .ld-voices { margin-top: 72px; }
+  .mk-figures--3 { grid-template-columns: minmax(0, 1fr); }
+  .mk-figures--3 > div + div { border-left: 0; border-top: 1px solid rgba(216, 178, 90, 0.18); }
+  .mk-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mk-wide-shot { margin-top: 32px; }
   .mk-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mk-foot-brand { grid-column: 1 / -1; }
 }

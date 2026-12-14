@@ -3,7 +3,11 @@
   <meta name="description" content="Put Scripture, songs and slides on the big screen from an operator console in your browser, while the congregation follows on their phones. Works offline. Free for now.">
 <% end %>
 
-<div class="ld-page mk-page">
+<%# /projection: what the preaching side does, for pastors and media teams.
+    Same language as the landing page: night bands over Doré's engravings, the
+    product as it really looks, roman numerals for the seven parts. Styles:
+    ui/marketing.css (mk-). Motion: marketing_controller.js. %>
+<div class="ld-page mk-land mk-proj" data-controller="marketing">
   <header class="ui-appbar ld-appbar ld-nav">
     <div class="ui-appbar-start">
       <%= link_to root_path, class: "ui-brand" do %>
@@ -19,197 +23,223 @@
     </nav>
   </header>
 
-  <main>
-    <%# ── Opening ── %>
-    <section class="mk-hero">
-      <p class="mk-badge"><span class="mk-badge-dot" aria-hidden="true"></span> Free for now</p>
-      <h1>Put the Word on the screen.</h1>
-      <p class="mk-lede">
-        An operator console for Sunday, in your browser. Scripture verse by verse, songs and
-        slides on the projector, and the passage following along on every phone in the room.
-      </p>
-      <div class="mk-hero-actions">
-        <%= link_to "Open the console", read_path(present: 1), class: "ui-btn is-primary mk-btn-lg" %>
-        <%= link_to "Read the guide", guide_path(anchor: "preaching"), class: "ui-btn mk-btn-lg" %>
+  <main class="mk-main">
+    <%# ── Opening: the hall, over "The Sermon on the Mount" ── %>
+    <section class="mk-open mk-night" aria-labelledby="mk-proj-title">
+      <div class="mk-art" aria-hidden="true" data-marketing-target="drift">
+        <%= image_tag "/marketing/art-sermon.webp", alt: "", width: 1600, height: 1973, fetchpriority: "high" %>
       </div>
-      <p class="mk-hero-note">Nothing to install and no account needed to try it. Every feature on this page is free today; if that ever changes we will say so here first.</p>
-      <%= render "marketing/shot", src: "/marketing/console.jpg", width: 1800, height: 1125,
-            alt: "The operator console: the service order on the left, Romans 8:28 in preview, John 3:16 live on the screen" %>
-    </section>
-
-    <%# ── What you need ── %>
-    <section class="mk-needs" aria-labelledby="mk-needs-title">
-      <h2 id="mk-needs-title">What you need</h2>
-      <ul class="mk-needs-list">
-        <li><b>A laptop</b><span>The console runs in the browser, with nothing to install.</span></li>
-        <li><b>A projector or TV</b><span>Plugged in as a second screen for the slides.</span></li>
-        <li><b>Internet, once</b><span>Get ready before the service and it runs with no Wi-Fi.</span></li>
-      </ul>
-    </section>
-
-    <section class="mk-chapters" aria-label="How projection works">
-      <%# ── 1. The console ── %>
-      <article class="mk-chapter">
-        <div class="mk-chapter-text">
-          <p class="mk-step">01</p>
-          <h2>One console for the whole service</h2>
-          <p>On the left, the <b>Service</b>: your order of scriptures, songs and slides. In the middle, <b>Preview</b>, which only you see. On the right, <b>Live</b>, which is what the people see. Nothing changes on the big screen until you press <b>Go live</b>.</p>
-          <ul class="mk-points">
-            <li>Click an item to preview it, double-click to put it up</li>
-            <li>Drag to reorder the service</li>
-            <li><b>Focus</b> shows the full slide when you want less on your own screen</li>
-          </ul>
+      <div class="mk-open-inner">
+        <p class="mk-badge mk-rise"><span class="mk-badge-dot" aria-hidden="true"></span> Free for now</p>
+        <h1 id="mk-proj-title" class="mk-display mk-rise">Put the Word <em>on the screen.</em></h1>
+        <p class="mk-open-lede mk-rise">
+          An operator console for Sunday, in your browser. Scripture verse by verse, songs and
+          slides on the projector, and the passage following on every phone in the room.
+        </p>
+        <div class="mk-hero-actions mk-rise">
+          <%= link_to "Open the console", read_path(present: 1), class: "ui-btn is-accent mk-btn-lg" %>
+          <%= link_to "Read the guide", guide_path(anchor: "preaching"), class: "ui-btn mk-btn-lg" %>
         </div>
+        <p class="mk-hero-note mk-rise">Nothing to install and no account needed to try it. Every feature on this page is free today; if that ever changes we will say so here first.</p>
+      </div>
+
+      <dl class="mk-figures mk-figures--3 mk-rise" aria-label="What you need">
+        <div><dt>A laptop</dt><dd>The console runs in the browser</dd></div>
+        <div><dt>A screen</dt><dd>A projector or TV as a second display</dd></div>
+        <div><dt>Internet, once</dt><dd>Get ready, then run with no Wi-Fi</dd></div>
+      </dl>
+      <p class="mk-art-credit">Gustave Doré, <cite>The Sermon on the Mount</cite></p>
+    </section>
+
+    <%# ── I. The console, rising out of the opening ── %>
+    <section class="mk-band mk-read" aria-labelledby="mk-p1">
+      <div class="mk-read-shot mk-rise">
         <%= render "marketing/shot", src: "/marketing/console.jpg", width: 1800, height: 1125,
-              alt: "The service list with four scriptures, a preview pane and the live pane" %>
-      </article>
-
-      <%# ── 2. Chase the reference ── %>
-      <article class="mk-chapter is-text-only">
-        <div class="mk-chapter-text">
-          <p class="mk-step">02</p>
-          <h2>Keep up with the preacher</h2>
-          <p>Type what was just called, the way it was said (<em>rom 8:28</em>), and it lands in Preview. Or describe it (<em>the walls of Jericho</em>) and choose from the passages offered.</p>
+              alt: "The operator console: the service order on the left, Romans 8:28 in preview, John 3:16 live on the screen" %>
+      </div>
+      <div class="mk-wrap mk-split">
+        <div class="mk-copy mk-rise">
+          <p class="mk-numeral" aria-hidden="true">I</p>
+          <h2 id="mk-p1" class="mk-title">One console for the whole service</h2>
+          <p>Nothing changes on the big screen until you press <b>Go live</b>. Click an item to preview it, double-click to put it up, drag to reorder.</p>
         </div>
-        <ul class="mk-grid">
-          <li><b>Queue several at once</b><span>Type <em>John 3:16, Rom 8:28, Ps 23</em> and all three join the service.</span></li>
-          <li><b>One press back</b><span>Back returns you to the exact verse or stanza you left.</span></li>
-          <li><b>Teaching anchor</b><span>Pin the main passage and come straight back to it with one key.</span></li>
-          <li><b>Parallel on screen</b><span>Show two translations of the verse side by side.</span></li>
-          <li><b>Emphasise a word</b><span>Make the key word glow on the projector and on every phone.</span></li>
-          <li><b>Root word</b><span>Show the Hebrew or Greek word behind the verse, with how to say it.</span></li>
-        </ul>
-      </article>
+        <dl class="mk-ledger mk-rise">
+          <div><dt>Service</dt><dd>Your order of scriptures, songs and slides, on the left</dd></div>
+          <div><dt>Preview</dt><dd>What comes next. Only you see it</dd></div>
+          <div><dt>Live</dt><dd>What the people see, framed in red</dd></div>
+          <div><dt>Library</dt><dd>Scriptures, songs, presentations, pictures, word study and looks</dd></div>
+          <div><dt>Focus</dt><dd>The full slide, when you want less on your own screen</dd></div>
+        </dl>
+      </div>
+    </section>
 
-      <%# ── 3. Phones follow ── %>
-      <article class="mk-chapter is-flipped">
-        <div class="mk-chapter-text">
-          <p class="mk-step">03</p>
-          <h2>Every phone follows the pulpit</h2>
-          <p>Press <b>Go Live</b> and put the code on the screen. People scan it and the passage moves on their phones as you move, with the verse you are on marked. They need no account and no app.</p>
+    <%# ── II. Keep up with the preacher ── %>
+    <section class="mk-band mk-study" aria-labelledby="mk-p2">
+      <div class="mk-wrap mk-split mk-split--art">
+        <figure class="mk-plate mk-rise">
+          <%= image_tag "/marketing/art-synagogue.webp", alt: "Jesus teaching in the synagogue, an engraving by Gustave Doré", width: 1100, height: 1376, loading: "lazy" %>
+          <figcaption>Jesus in the synagogue &middot; Gustave Doré</figcaption>
+        </figure>
+        <div class="mk-copy mk-rise">
+          <p class="mk-numeral" aria-hidden="true">II</p>
+          <h2 id="mk-p2" class="mk-title">Keep up with the preacher</h2>
+          <p>Type what was just called, the way it was said (<em>rom 8:28</em>), and it lands in Preview. Or describe it (<em>the walls of Jericho</em>) and choose from the passages offered.</p>
+          <dl class="mk-ledger">
+            <div><dt>Queue</dt><dd>Type <em>John 3:16, Rom 8:28, Ps 23</em> and all three join the service</dd></div>
+            <div><dt>Back</dt><dd>One press returns you to the exact verse or stanza you left</dd></div>
+            <div><dt>Anchor</dt><dd>Pin the main passage and come straight back with one key</dd></div>
+            <div><dt>Parallel</dt><dd>Two translations of the verse side by side on screen</dd></div>
+            <div><dt>Emphasise</dt><dd>Make the key word glow on the projector and on every phone</dd></div>
+            <div><dt>Root word</dt><dd>The Hebrew or Greek behind the verse, with how to say it</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <%# ── III. Phones follow: night, by the water ── %>
+    <section class="mk-band mk-night mk-follow" aria-labelledby="mk-p3">
+      <div class="mk-art mk-art--side" aria-hidden="true">
+        <%= image_tag "/marketing/art-boat.webp", alt: "", width: 1600, height: 1999, loading: "lazy" %>
+      </div>
+      <div class="mk-wrap mk-split">
+        <div class="mk-copy mk-rise">
+          <p class="mk-numeral" aria-hidden="true">III</p>
+          <h2 id="mk-p3" class="mk-title mk-title--xl">Every phone <em>follows the pulpit</em></h2>
+          <p>Press <b>Go Live</b> and put the code on the screen. People scan it and the passage moves on their phones as you move, with the verse you are on marked.</p>
           <ul class="mk-points">
+            <li>No account and no app for the congregation</li>
             <li>When you end, they keep the service&rsquo;s scriptures to read again</li>
             <li>See how many are following from the console</li>
           </ul>
         </div>
-        <div class="mk-pair">
+        <div class="mk-pair mk-rise">
           <%= render "marketing/shot", kind: :card, src: "/marketing/follow-code.jpg", width: 800, height: 987,
                 alt: "The Follow along code shown to the congregation, with a link and a QR code" %>
           <%= render "marketing/shot", kind: :phone, src: "/marketing/follow-phone.jpg", width: 600, height: 1300,
                 alt: "A phone following live, with John 3:16 marked as the verse being read" %>
         </div>
-      </article>
+      </div>
+      <p class="mk-art-credit">Gustave Doré, <cite>Jesus Preaching from the Boat</cite></p>
+    </section>
 
-      <%# ── 4. Stage and remote ── %>
-      <article class="mk-chapter is-text-only">
-        <div class="mk-chapter-text">
-          <p class="mk-step">04</p>
-          <h2>For the preacher, and from anywhere in the room</h2>
+    <%# ── IV. Stage and remote ── %>
+    <section class="mk-band" aria-labelledby="mk-p4">
+      <div class="mk-wrap">
+        <div class="mk-copy mk-copy--centre mk-rise">
+          <p class="mk-numeral" aria-hidden="true">IV</p>
+          <h2 id="mk-p4" class="mk-title">For the preacher, and from anywhere in the room</h2>
         </div>
-        <ul class="mk-grid mk-grid--2">
+        <ul class="mk-grid mk-grid--2 mk-rise">
           <li><b>Stage display</b><span>A screen for the preacher: the next verse in large type, and a clock.</span></li>
           <li><b>Phone remote</b><span>Pair a phone with a private code and move the slides from the pulpit or the back row.</span></li>
         </ul>
-      </article>
+      </div>
+    </section>
 
-      <%# ── 5. Looks ── %>
-      <article class="mk-chapter">
-        <div class="mk-chapter-text">
-          <p class="mk-step">05</p>
-          <h2>Slides that look cared for</h2>
+    <%# ── V. Looks ── %>
+    <section class="mk-band mk-study" aria-labelledby="mk-p5">
+      <div class="mk-wrap">
+        <div class="mk-copy mk-copy--centre mk-rise">
+          <p class="mk-numeral" aria-hidden="true">V</p>
+          <h2 id="mk-p5" class="mk-title">Slides that look cared for</h2>
           <p>Thirteen slide designs, from Vellum and Royal Blue to Stained Glass and Night Sky, or your own picture, video and church logo. The type always fits the screen.</p>
-          <ul class="mk-points">
-            <li><b>Black</b> and <b>Clear</b> for the moments between</li>
-            <li><b>Logo</b>, a countdown <b>Timer</b> before the service, and an <b>Alert</b> across the bottom</li>
-          </ul>
         </div>
-        <%= render "marketing/shot", src: "/marketing/looks-tab.jpg", width: 1800, height: 400,
-              alt: "The Looks tab showing slide designs: Vellum, Royal Blue, Emerald and Crimson Velvet" %>
-      </article>
-
-      <%# ── 6. Songs and slides ── %>
-      <article class="mk-chapter is-flipped">
-        <div class="mk-chapter-text">
-          <p class="mk-step">06</p>
-          <h2>Songs and slides for every part</h2>
-          <p>Pick from a built-in hymnal of more than a hundred public-domain hymns, or paste your own words with labels like <em>[Verse 1]</em> and <em>[Chorus]</em>. Set the order (<em>V1 C V2 C</em>) and each part becomes a slide.</p>
-          <ul class="mk-points">
-            <li>Save songs once, group them into collections</li>
-            <li>Presentations from a PDF or pictures, which stay on your device</li>
-            <li>Seminar slides: title, points, picture and quote, with speaker notes</li>
-          </ul>
+        <div class="mk-wide-shot mk-rise">
+          <%= render "marketing/shot", src: "/marketing/looks-tab.jpg", width: 1800, height: 438,
+                alt: "The Looks tab showing slide designs: Vellum, Royal Blue, Emerald and Crimson Velvet" %>
         </div>
-        <%= render "marketing/shot", src: "/marketing/song-bank.jpg", width: 1800, height: 400,
-              alt: "The song bank listing hymns with their authors, ready to queue" %>
-      </article>
+        <ul class="mk-keys mk-rise" aria-label="Live buttons">
+          <li><b>Black</b><span>a black screen</span></li>
+          <li><b>Clear</b><span>hide the words, keep the background</span></li>
+          <li><b>Logo</b><span>your church logo</span></li>
+          <li><b>Timer</b><span>a countdown before the service</span></li>
+          <li><b>Alert</b><span>a line across the bottom</span></li>
+        </ul>
+      </div>
+    </section>
 
-      <%# ── 7. Ready for Sunday ── %>
-      <article class="mk-chapter is-text-only">
-        <div class="mk-chapter-text">
-          <p class="mk-step">07</p>
-          <h2>Ready before Sunday, even with no Wi-Fi</h2>
+    <%# ── VI. Songs and slides ── %>
+    <section class="mk-band" aria-labelledby="mk-p6">
+      <div class="mk-wrap">
+        <div class="mk-split">
+          <div class="mk-copy mk-rise">
+            <p class="mk-numeral" aria-hidden="true">VI</p>
+            <h2 id="mk-p6" class="mk-title">Songs and slides for every part</h2>
+            <p>Pick from a built-in hymnal of more than a hundred public-domain hymns, or paste your own words with labels like <em>[Verse 1]</em> and <em>[Chorus]</em>. Set the order (<em>V1 C V2 C</em>) and each part becomes a slide.</p>
+          </div>
+          <dl class="mk-ledger mk-rise">
+            <div><dt>Songs</dt><dd>Save them once, group them into collections</dd></div>
+            <div><dt>Scriptures</dt><dd>Several verses on one slide, each in its own version</dd></div>
+            <div><dt>Presentation</dt><dd>A PDF or pictures. They stay on your device</dd></div>
+            <div><dt>Seminar</dt><dd>Title, points, picture and quote slides, with speaker notes</dd></div>
+          </dl>
+        </div>
+        <div class="mk-wide-shot mk-rise">
+          <%= render "marketing/shot", src: "/marketing/song-bank.jpg", width: 1800, height: 400,
+                alt: "The song bank listing hymns with their authors, ready to queue" %>
+        </div>
+      </div>
+    </section>
+
+    <%# ── VII. Ready for Sunday: night ── %>
+    <section class="mk-band mk-night" aria-labelledby="mk-p7">
+      <div class="mk-wrap">
+        <div class="mk-copy mk-copy--centre mk-rise">
+          <p class="mk-numeral" aria-hidden="true">VII</p>
+          <h2 id="mk-p7" class="mk-title mk-title--xl">Ready before Sunday, <em>even with no Wi-Fi</em></h2>
           <p>Turn on Pastor mode and Home leads with <b>This Sunday</b>: your service, its order and what still needs doing.</p>
         </div>
-        <ul class="mk-grid">
+        <ul class="mk-trio mk-rise">
           <li><b>Get ready for Sunday</b><span>Saves the Bibles, passages, songs and screens on the device, so you can preach offline.</span></li>
           <li><b>Templates</b><span>Start a new service from last week&rsquo;s shape.</span></li>
           <li><b>Order of service</b><span>Share it on WhatsApp or print it.</span></li>
         </ul>
-      </article>
+      </div>
     </section>
 
     <%# ── Questions ── %>
-    <section class="mk-faq" aria-labelledby="mk-faq-title">
-      <h2 id="mk-faq-title">Questions churches ask</h2>
-      <details>
-        <summary>What does it cost?</summary>
-        <p>Nothing today. Projection is free for now, with every feature on this page included. If we ever introduce paid plans, we will announce it here before anything changes.</p>
-      </details>
-      <details>
-        <summary>Does the congregation need an account or the app?</summary>
-        <p>No. They scan the code and follow in their phone&rsquo;s browser.</p>
-      </details>
-      <details>
-        <summary>Will it work if the church internet drops?</summary>
-        <p>Yes, once you have pressed Get ready for Sunday on that laptop. Scripture, songs and slides keep working. Phones following live need a connection.</p>
-      </details>
-      <details>
-        <summary>Which Bibles can I project?</summary>
-        <p><%= @translation_count %> translations, all public domain or openly licensed, among them the King James Version, Berean Standard Bible, World English Bible and American Standard Version. <%= link_to "Sources and credits", credits_path %>.</p>
-      </details>
-      <details>
-        <summary>Do I need to sign in?</summary>
-        <p>Not to try it. A free account keeps your services, songs and pictures, and is needed for the AI search.</p>
-      </details>
-      <details>
-        <summary>Can I use it from a phone or tablet?</summary>
-        <p>The full console is made for a laptop. On a phone, Preach puts the passage on the screen verse by verse, and the phone works as a remote.</p>
-      </details>
+    <section class="mk-band mk-faq-band" aria-labelledby="mk-faq-title">
+      <div class="mk-faq mk-rise">
+        <div class="mk-rule" aria-hidden="true"><span>&#10086;</span></div>
+        <h2 id="mk-faq-title" class="mk-title">Questions churches ask</h2>
+        <details>
+          <summary>What does it cost?</summary>
+          <p>Nothing today. Projection is free for now, with every feature on this page included. If we ever introduce paid plans, we will announce it here before anything changes.</p>
+        </details>
+        <details>
+          <summary>Does the congregation need an account or the app?</summary>
+          <p>No. They scan the code and follow in their phone&rsquo;s browser.</p>
+        </details>
+        <details>
+          <summary>Will it work if the church internet drops?</summary>
+          <p>Yes, once you have pressed Get ready for Sunday on that laptop. Scripture, songs and slides keep working. Phones following live need a connection.</p>
+        </details>
+        <details>
+          <summary>Which Bibles can I project?</summary>
+          <p><%= @translation_count %> translations, all public domain or openly licensed, among them the King James Version, Berean Standard Bible, World English Bible and American Standard Version. <%= link_to "Sources and credits", credits_path %>.</p>
+        </details>
+        <details>
+          <summary>Do I need to sign in?</summary>
+          <p>Not to try it. A free account keeps your services, songs and pictures, and is needed for the AI search.</p>
+        </details>
+        <details>
+          <summary>Can I use it from a phone or tablet?</summary>
+          <p>The full console is made for a laptop. On a phone, Preach puts the passage on the screen verse by verse, and the phone works as a remote.</p>
+        </details>
+      </div>
     </section>
 
-    <section class="mk-final">
-      <h2>Try it before Sunday.</h2>
-      <p>Open the console, queue three scriptures, and see it on your screen. It takes two minutes.</p>
-      <div class="mk-hero-actions">
+    <%# ── Closing ── %>
+    <section class="mk-close" aria-labelledby="mk-proj-close">
+      <h2 id="mk-proj-close" class="mk-display mk-display--close mk-rise">Try it before Sunday.</h2>
+      <p class="mk-close-lede mk-rise">Open the console, queue three scriptures, and see it on your screen. It takes two minutes.</p>
+      <div class="mk-hero-actions mk-rise">
         <%= link_to "Open the console", read_path(present: 1), class: "ui-btn is-primary mk-btn-lg" %>
         <%= link_to "Read the guide", guide_path(anchor: "preaching"), class: "ui-btn mk-btn-lg" %>
       </div>
-      <p class="mk-hero-note">Questions? <%= link_to "Get in touch", support_path %>.</p>
+      <p class="mk-hero-note mk-rise">Questions? <%= link_to "Get in touch", support_path %>.</p>
     </section>
   </main>
 
-  <footer class="ld-footer ld-foot">
-    <div class="ld-footer-brand">
-      <span class="ui-brand-mark" aria-hidden="true"><%= icon(:book) %></span> BiblioRata
-    </div>
-    <nav class="ld-foot-links" aria-label="Footer">
-      <%= link_to "Home", root_path %>
-      <%= link_to "Guide", guide_path %>
-      <%= link_to "What's new", whats_new_path %>
-      <%= link_to "Support", support_path %>
-      <%= link_to "Terms", terms_path %>
-      <%= link_to "Privacy", privacy_path %>
-      <%= link_to "Credits", credits_path %>
-    </nav>
-  </footer>
+  <%= render "marketing/footer" %>
 </div>
