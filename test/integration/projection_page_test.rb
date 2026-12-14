@@ -36,3 +36,15 @@ class ProjectionPageTest < ActionDispatch::IntegrationTest
     assert_no_match(/present=/, response.location)
   end
 end
+
+class TranslationCountsTest < ActionDispatch::IntegrationTest
+  test "a translation held back for its licence is not counted on the public pages" do
+    offered = Translation.available.count
+    Translation.create!(code: "NET", name: "NET Bible", license: "restricted", verse_count: 31_085)
+    assert_equal offered, Translation.available.count
+
+    Rails.cache.clear
+    get projection_path
+    assert_includes response.body, "#{offered} translations"
+  end
+end
