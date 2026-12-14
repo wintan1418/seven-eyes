@@ -309,8 +309,12 @@ class StudiesController < ApplicationController
   HOME_STUDIES = 30 # the ☰ menu's list too
 
   def canon_stats
-    Rails.cache.fetch("home_canon_stats_v1", expires_in: 12.hours) do
-      { translations: Translation.count, verses: Verse.count, cross_references: CrossReference.count }
+    # Only what readers can actually open: a translation held back for its
+    # licence (Translation.available leaves it out) is not counted or claimed.
+    Rails.cache.fetch("home_canon_stats_v2", expires_in: 12.hours) do
+      offered = Translation.available
+      { translations: offered.count, verses: Verse.where(translation_id: offered.select(:id)).count,
+        cross_references: CrossReference.count }
     end
   end
 

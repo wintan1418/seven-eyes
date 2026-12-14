@@ -4,6 +4,6 @@ class ProjectionController < ApplicationController
   allow_unauthenticated_access
 
   def show
-    @translation_count = Translation.count
+    @translation_count = Translation.available.count
   end
 end
