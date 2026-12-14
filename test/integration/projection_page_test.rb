@@ -1,0 +1,38 @@
+require "test_helper"
+
+# The public pages that explain BiblioRata: the landing page's chapters and the
+# page about projection.
+class ProjectionPageTest < ActionDispatch::IntegrationTest
+  test "the projection page is public and says it is free for now" do
+    get projection_path
+    assert_response :success
+    assert_select ".mk-badge", /Free for now/
+    assert_select "h1", "Put the Word on the screen."
+    assert_select "a[href=?]", read_path(present: 1), minimum: 2
+    assert_select "a[href=?]", guide_path(anchor: "preaching")
+    assert_select ".mk-shot img[src='/marketing/console.jpg']"
+    assert_includes response.body, "What does it cost?"
+    %w[console.jpg looks-tab.jpg song-bank.jpg follow-code.jpg follow-phone.jpg].each do |file|
+      assert File.exist?(Rails.root.join("public/marketing", file)), "missing screenshot #{file}"
+    end
+  end
+
+  test "the landing page shows each part with a real screenshot and links to projection" do
+    get root_path
+    assert_response :success
+    assert_select ".mk-chapter", 3
+    assert_select "a[href=?]", projection_path, minimum: 2
+    assert_select ".mk-apps a[href=?]", NativeAppHelper::ANDROID_STORE_URL
+    assert_includes response.body, "public domain or openly licensed"
+    assert_not_includes response.body, "all public domain"
+    assert_not_includes response.body, "sepia"
+  end
+
+  test "Open the console goes straight into preach mode" do
+    get read_path(present: 1)
+    assert_response :redirect
+    assert_match(/present=1/, response.location)
+    get read_path
+    assert_no_match(/present=/, response.location)
+  end
+end

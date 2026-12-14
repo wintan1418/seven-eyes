@@ -1,6 +1,6 @@
 <% content_for :title, "BiblioRata — The Word, Laid Open · Bible Reader, Study & Live Projection" %>
 <% content_for :head do %>
-  <meta name="description" content="A calm, free Bible reader for pastors and serious readers. Compare public-domain translations side by side, follow 343,000+ cross-references, and carry the same passage into the pulpit — live projection your congregation follows on their phones. No account needed.">
+  <meta name="description" content="A calm, free Bible reader for pastors and serious readers. Compare translations side by side, follow 343,000+ cross-references, and carry the same passage into the pulpit — live projection your congregation follows on their phones. No account needed.">
 <% end %>
 
 <div class="ld-page ps-landing">
@@ -14,6 +14,7 @@
     <div class="ui-appbar-center"></div>
     <nav class="ui-appbar-end ld-nav-links" aria-label="Site">
       <%= render "shared/theme_toggle" %>
+      <%= link_to "Projection", projection_path, class: "ui-btn is-sm is-quiet ld-hide-sm" %>
       <%= link_to "Guide", guide_path, class: "ui-btn is-sm is-quiet ld-hide-sm" %>
       <%= link_to "Sign in", new_session_path, class: "ui-btn is-sm is-quiet" %>
       <%= link_to "Create account", new_registration_path, class: "ui-btn is-sm is-primary" %>
@@ -57,29 +58,57 @@
       </div>
     <% end %>
 
-    <section class="ld-features" aria-label="What you can do">
-      <article class="ld-feature">
-        <div class="ld-feature-icon"><%= icon(:book) %></div>
-        <div>
-          <h2>Read comfortably</h2>
-          <p>One clean column of Scripture with the book and chapter a tap away. Light, sepia or dark, the text size you like, and it&rsquo;s just as good on your phone.</p>
+    <%# What it does, one part at a time, each shown as it really looks. %>
+    <section class="mk-chapters" aria-label="What you can do">
+      <article class="mk-chapter">
+        <div class="mk-chapter-text">
+          <p class="mk-eyebrow"><%= icon(:book) %> Read</p>
+          <h2>A page you can settle into</h2>
+          <p>One clean column of Scripture, the book and chapter a tap away. Choose the look that suits the hour: Vellum, Paper or Candlelight. Set the text size you like, and listen to the chapter read aloud.</p>
+          <ul class="mk-points">
+            <li>Type a reference the way you say it: <em>rom 8</em>, <em>1 cor 13</em>, <em>Psalm 23</em></li>
+            <li>Your place is remembered</li>
+            <li>No account needed to read</li>
+          </ul>
+        </div>
+        <%= render "marketing/shot", src: "/marketing/reader.jpg", width: 1800, height: 1125,
+              alt: "John chapter 3 in the BiblioRata reader on a laptop" %>
+      </article>
+
+      <article class="mk-chapter is-flipped">
+        <div class="mk-chapter-text">
+          <p class="mk-eyebrow"><%= icon(:columns) %> Study</p>
+          <h2>Go as deep as the passage asks</h2>
+          <p>Compare up to four translations side by side and follow <%= number_with_delimiter(@canon_stats[:cross_references]) %> cross-references. Look up the Hebrew and Greek behind a word, read the commentary, and keep your notes and highlights.</p>
+          <ul class="mk-points">
+            <li>Search the whole Bible by reference or by words</li>
+            <li>Reading plans that pace you through a book or the whole Bible</li>
+            <li>AI study help, the Rabbi and Find a Verse, with a free account</li>
+          </ul>
+        </div>
+        <div class="mk-phones">
+          <%= render "marketing/shot", kind: :phone, src: "/marketing/app-search.jpg", width: 598, height: 1300,
+                alt: "Search results for love your enemies in the BiblioRata app" %>
+          <%= render "marketing/shot", kind: :phone, src: "/marketing/app-more.jpg", width: 598, height: 1300,
+                alt: "Themes, offline Bibles and the glossary in the BiblioRata app" %>
         </div>
       </article>
-      <article class="ld-feature">
-        <div class="ld-feature-icon"><%= icon(:columns) %></div>
-        <div>
-          <h2>Study deeply</h2>
-          <p>Compare up to four translations side by side, follow <%= number_with_delimiter(@canon_stats[:cross_references]) %> cross-references, look up the Hebrew and Greek, and keep notes and highlights.</p>
+
+      <article class="mk-chapter">
+        <div class="mk-chapter-text">
+          <p class="mk-eyebrow"><%= icon(:presentation) %> Preach</p>
+          <h2>The same passage, on the big screen</h2>
+          <p>On Sunday, put the Word on the projector verse by verse from an operator console, while your congregation follows on their phones. Songs, slides and a phone remote are built in, and it keeps working when the church Wi-Fi drops.</p>
+          <p class="mk-chapter-cta">
+            <%= link_to projection_path, class: "ui-btn is-primary" do %>See how projection works<% end %>
+          </p>
         </div>
-      </article>
-      <article class="ld-feature">
-        <div class="ld-feature-icon"><%= icon(:presentation) %></div>
-        <div>
-          <h2>Preach with it</h2>
-          <p>Project verse by verse, chase any reference the preacher calls, let the congregation follow live on their phones, and drive it all from a phone remote.</p>
-        </div>
+        <%= render "marketing/shot", src: "/marketing/console.jpg", width: 1800, height: 1125,
+              alt: "The BiblioRata operator console with a service queued, Romans 8:28 in preview and John 3:16 live" %>
       </article>
     </section>
+
+    <%= render "marketing/apps" %>
 
     <% if @testimonials.present? %>
       <section class="ld-voices" aria-labelledby="voices-title">
@@ -127,7 +156,7 @@
       <span><b><%= @canon_stats[:translations] %></b> translations</span>
       <span><b><%= number_with_delimiter(@canon_stats[:verses]) %></b> verses</span>
       <span><b><%= number_with_delimiter(@canon_stats[:cross_references]) %></b> cross-references</span>
-      <span>all public domain, served from our own shelves</span>
+      <span>public domain or openly licensed, served from our own shelves</span>
     </section>
   </main>
 
@@ -136,12 +165,14 @@
       <span class="ui-brand-mark" aria-hidden="true"><%= icon(:book) %></span> BiblioRata
     </div>
     <nav class="ld-foot-links" aria-label="Footer">
+      <%= link_to "Projection", projection_path %>
       <%= link_to "Guide", guide_path %>
       <%= link_to "Glossary of the Faith", faith_terms_path if @faith_term %>
       <%= link_to "What's new", whats_new_path %>
       <%= link_to "Sign in", new_session_path %>
       <%= link_to "Create account", new_registration_path %>
       <a href="/testimonials/new">Leave a testimonial</a>
+      <%= link_to "Support", support_path %>
       <%= link_to "Terms", terms_path %>
       <%= link_to "Privacy", privacy_path %>
       <%= link_to "Credits", credits_path %>

@@ -1,0 +1,12 @@
+<%# A real screenshot in a frame: a laptop window, or a phone.
+    Locals: src, alt, kind (:window | :phone), width, height, caption (optional). %>
+<% kind = local_assigns.fetch(:kind, :window) %>
+<figure class="mk-shot mk-shot--<%= kind %>">
+  <div class="mk-shot-frame">
+    <% if kind == :window %>
+      <div class="mk-shot-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+    <% end %>
+    <%= image_tag src, alt: alt, width: width, height: height, loading: "lazy", decoding: "async", class: "mk-shot-img" %>
+  </div>
+  <% if local_assigns[:caption] %><figcaption class="mk-shot-caption"><%= caption %></figcaption><% end %>
+</figure>
