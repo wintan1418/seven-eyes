@@ -129,3 +129,8 @@
 }
 .ps-ai-report-btn:hover, .ps-ai-report-btn:focus-visible { opacity: 1; }
 .ps-ai-report-done { opacity: 0.8; }
+
+/* "Report this page" on shared studies and live follow-along pages (shared/_report_page) */
+.rp-report { margin: 28px 0 0; text-align: center; font: 400 13px var(--ui-font); }
+.rp-report a { color: var(--ui-fg-subtle); text-decoration: underline; }
+.rp-report a:hover { color: var(--ui-accent); }

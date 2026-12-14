@@ -1,0 +1,8 @@
+<%# "Report this page": on pages one person shares with others (a shared study,
+    a live follow-along). Opens an email to us with the page's address in it,
+    so anything that should not be there can be taken down. %>
+<p class="rp-report">
+  <%= mail_to LegalController.contact_email, "Report this page",
+        subject: "Report: #{request.original_url}",
+        body: "Tell us what is wrong with this page:\n\n\n#{request.original_url}" %>
+</p>
