@@ -180,6 +180,7 @@ Rails.application.routes.draw do
   get "/terms",   to: "legal#terms",   as: :terms
   get "/privacy", to: "legal#privacy", as: :privacy
   get "/delete-account", to: "legal#delete_account", as: :delete_account
+  get "/support", to: "legal#support", as: :support
 
   # Sources & licences for every translation and dataset (required attributions).
   get "credits" => "credits#show", as: :credits
